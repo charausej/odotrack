@@ -1254,9 +1254,9 @@
     function computeVehicleAnalytics(vehicleId) {
       const vehLogs = appState.logs
         .filter(l => l.vehicleId === vehicleId)
-        .sort((a, b) => (a.odometer - b.odometer) || a.date.localeCompare(b.date));
+        .sort((a, b) => (Number(a.odometer) - Number(b.odometer)) || String(a.date || '').localeCompare(String(b.date || '')));
 
-      const fuelLogs = vehLogs.filter(l => l.category === 'fuel');
+      const fuelLogs = vehLogs.filter(l => String(l.category || '').trim().toLowerCase() === 'fuel');
       const kmlByLogId = {};
       let lastFullTankOdo = null;
       let pendingLiters = 0;
@@ -1288,11 +1288,17 @@
       });
 
       const avgKml = totalLitersForEfficiency > 0 ? (totalKmForEfficiency / totalLitersForEfficiency) : null;
-      const totalFuelSpend = fuelLogs.reduce((sum, l) => sum + (Number(l.totalCost) || 0), 0);
-      const totalLiters = fuelLogs.reduce((sum, l) => sum + (Number(l.liters) || 0), 0);
+      const totalFuelSpend = fuelLogs.reduce((sum, l) => {
+        const cost = Number(l.totalCost);
+        return sum + (Number.isFinite(cost) ? cost : 0);
+      }, 0);
+      const totalLiters = fuelLogs.reduce((sum, l) => {
+        const vol = Number(l.liters);
+        return sum + (Number.isFinite(vol) ? vol : 0);
+      }, 0);
 
-      const serviceLogs = vehLogs.filter(l => l.category === 'service');
-      const expenseLogs = vehLogs.filter(l => l.category === 'expense');
+      const serviceLogs = vehLogs.filter(l => String(l.category || '').trim().toLowerCase() === 'service');
+      const expenseLogs = vehLogs.filter(l => String(l.category || '').trim().toLowerCase() === 'expense');
       const totalServiceSpend = serviceLogs.reduce((sum, l) => sum + (Number(l.totalCost) || 0), 0);
       const totalExpenseSpend = expenseLogs.reduce((sum, l) => sum + (Number(l.totalCost) || 0), 0);
       const totalOtherSpend = totalServiceSpend + totalExpenseSpend;
