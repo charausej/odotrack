@@ -10,11 +10,11 @@
   <title>OdoTrack — Vehicle Fuel, Service & Expense Tracker</title>
 
   <!-- Squircle Emerald OdoTrack Favicon -->
-  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 2C12 2 2 12 2 50s10 48 48 48 48-10 48-48S88 2 50 2z' fill='%2315a474'/%3E%3Cpath d='M22 69A32 32 0 1 1 78 69' fill='none' stroke='%23ffffff' stroke-width='6.5' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='57' r='5' fill='%23ffffff'/%3E%3Cline x1='50' y1='57' x2='65' y2='42' stroke='%23ffffff' stroke-width='6.5' stroke-linecap='round'/%3E%3Crect x='33' y='69' width='34' height='13' rx='6.5' fill='none' stroke='%23ffffff' stroke-width='5.5'/%3E%3C/svg%3E" />
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="./icon.svg" />
 
-  <!-- Dynamic PWA Manifest & Apple Touch Icon Placeholder -->
-  <link id="app-manifest" rel="manifest" href="" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <!-- Static PWA Manifest & Apple Touch Icon -->
+  <link id="app-manifest" rel="manifest" href="./manifest.json" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon.svg" />
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -207,18 +207,18 @@
             </button>
             <button onclick="openLogModal('service'); closeLogDropdown();" class="w-full px-3.5 py-2 text-left text-xs sm:text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5">
               <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-              <span>Service</span>
+              <span>Service / PMS</span>
             </button>
             <button onclick="openLogModal('expense'); closeLogDropdown();" class="w-full px-3.5 py-2 text-left text-xs sm:text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5">
               <span class="w-2 h-2 rounded-full bg-purple-400"></span>
-              <span>Expense</span>
+              <span>Expense / Toll / Reg</span>
             </button>
             <div class="my-1 border-t border-slate-800"></div>
             <button onclick="openCsvModal(); closeLogDropdown();" class="w-full px-3.5 py-2 text-left text-xs sm:text-sm text-emerald-400 hover:bg-slate-800 flex items-center gap-2.5 font-medium">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
-              <span>Import CSV</span>
+              <span>Import CSV (Drivvo)</span>
             </button>
           </div>
         </div>
@@ -505,7 +505,7 @@
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">Plate Number</label>
-                <input type="text" id="veh-plate" required placeholder="e.g. ABC 1000"
+                <input type="text" id="veh-plate" required placeholder="e.g. GBK 5880"
                   class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
               </div>
               <div>
@@ -2103,62 +2103,22 @@
         const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 2C12 2 2 12 2 50s10 48 48 48 48-10 48-48S88 2 50 2z" fill="#15a474"/><path d="M22 69A32 32 0 1 1 78 69" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><circle cx="50" cy="57" r="5" fill="#ffffff"/><line x1="50" y1="57" x2="65" y2="42" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><rect x="33" y="69" width="34" height="13" rx="6.5" fill="none" stroke="#ffffff" stroke-width="5.5"/></svg>`;
         const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
 
-        // Set immediate data-URI manifest so mobile browsers recognize installability right away
-        const baseStartUrl = window.location.href.split('#')[0].split('?')[0];
-        const buildManifestDataUri = (iconsArr) => {
-          const manifestObj = {
-            id: baseStartUrl,
-            name: 'OdoTrack — Vehicle Fuel & Expense Tracker',
-            short_name: 'OdoTrack',
-            description: 'Track fuel economy (km/L), maintenance, and vehicle expenses offline.',
-            start_url: baseStartUrl,
-            scope: baseStartUrl.substring(0, baseStartUrl.lastIndexOf('/') + 1),
-            display: 'standalone',
-            orientation: 'portrait',
-            theme_color: '#0f172a',
-            background_color: '#080c16',
-            icons: iconsArr
-          };
-          return 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-        };
-
-        const manifestLink = document.getElementById('app-manifest');
-        if (manifestLink) {
-          manifestLink.href = buildManifestDataUri([
-            { src: svgUrl, sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]);
-        }
-
+        // Generate crisp PNG apple-touch-icon for iOS Safari Home Screen
         const img = new Image();
         img.onload = () => {
-          const renderPng = (size) => {
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, size, size);
-            return canvas.toDataURL('image/png');
-          };
-
-          const icon180 = renderPng(180);
-          const icon192 = renderPng(192);
-          const icon512 = renderPng(512);
-
+          const canvas = document.createElement('canvas');
+          canvas.width = 180;
+          canvas.height = 180;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, 180, 180);
           const appleLink = document.getElementById('apple-touch-icon');
-          if (appleLink) appleLink.href = icon180;
-
-          if (manifestLink) {
-            manifestLink.href = buildManifestDataUri([
-              { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-              { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-            ]);
-          }
+          if (appleLink) appleLink.href = canvas.toDataURL('image/png');
         };
         img.src = svgUrl;
 
         setupMobileInstallPrompt();
       } catch (err) {
-        console.warn('PWA icon/manifest init skipped:', err);
+        console.warn('PWA icon init skipped:', err);
       }
     }
 

@@ -1,9 +1,11 @@
-const CACHE_NAME = 'odotrack-cache-v2';
+const CACHE_NAME = 'odotrack-cache-v3';
 
 // Core local & external assets to pre-cache for instant offline startup
 const PRECACHE_ASSETS = [
   './',
   './index.html',
+  './manifest.json',
+  './icon.svg',
   'https://cdn.tailwindcss.com',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'
 ];

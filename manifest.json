@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "OdoTrack — Vehicle Fuel & Expense Tracker",
+  "short_name": "OdoTrack",
+  "description": "Track fuel economy (km/L), maintenance, and vehicle expenses offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0f172a",
+  "background_color": "#080c16",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
