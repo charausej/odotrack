@@ -189,7 +189,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
-              <span>Import CSV (Drivvo)</span>
+              <span>Import CSV</span>
             </button>
           </div>
         </div>
@@ -590,6 +590,68 @@
           <input type="file" id="csv-file-input" accept=".csv,text/csv" onchange="handleCsvFileSelect(event)" class="hidden" />
         </label>
 
+        <!-- Section & Field Mapping Configuration -->
+        <div id="csv-mapping-box" class="hidden space-y-3 bg-slate-950 border border-slate-800 rounded-xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Map CSV Columns & Sections</h4>
+              <p class="text-[11px] text-slate-400">Adjust how spreadsheet columns map to OdoTrack fields</p>
+            </div>
+            <select id="csv-section-selector" onchange="renderCsvSectionMapping()"
+              class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-emerald-400 focus:outline-none focus:border-emerald-500">
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-slate-800/80">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Import Section As</label>
+              <select id="map-target-category" onchange="updateCurrentSectionMapping()"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <option value="fuel">Fuel Fill-up</option>
+                <option value="service">Service / PMS</option>
+                <option value="expense">Vehicle Expense</option>
+                <option value="skip">Skip Section (Do Not Import)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Date Column</label>
+              <select id="map-col-date" onchange="updateCurrentSectionMapping()" class="csv-col-select w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Odometer Column</label>
+              <select id="map-col-odometer" onchange="updateCurrentSectionMapping()" class="csv-col-select w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Total Cost Column</label>
+              <select id="map-col-cost" onchange="updateCurrentSectionMapping()" class="csv-col-select w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div>
+              <label id="map-col-title-label" class="block text-[11px] font-semibold text-slate-400 mb-1">Title / Station / Type</label>
+              <select id="map-col-title" onchange="updateCurrentSectionMapping()" class="csv-col-select w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div id="map-fuel-liters-wrap">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Volume (Liters) Column</label>
+              <select id="map-col-liters" onchange="updateCurrentSectionMapping()" class="csv-col-select w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div id="map-fuel-ppl-wrap">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Price / Liter Column</label>
+              <select id="map-col-ppl" onchange="updateCurrentSectionMapping()" class="csv-col-select w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div id="map-fuel-full-wrap">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Full Tank Column</label>
+              <select id="map-col-full" onchange="updateCurrentSectionMapping()" class="csv-col-select w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div id="map-vendor-wrap" class="hidden">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Shop / Merchant / Place</label>
+              <select id="map-col-vendor" onchange="updateCurrentSectionMapping()" class="csv-col-select w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Notes / Remarks Column</label>
+              <select id="map-col-notes" onchange="updateCurrentSectionMapping()" class="csv-col-select w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+          </div>
+        </div>
+
         <div id="csv-preview-box" class="hidden space-y-3 bg-slate-950 border border-slate-800 rounded-xl p-4">
           <div class="flex items-center justify-between">
             <span id="csv-summary-text" class="text-xs font-bold text-emerald-400">0 entries ready</span>
@@ -708,25 +770,39 @@
 
     let appState = loadState();
     let activeFilter = 'all';
+    let parsedCsvSections = [];
     let parsedCsvRecords = [];
     let gdriveAccessToken = null;
     let gdriveTokenClient = null;
 
+    // =========================================================================
+    // 2. CORE STATE MANAGEMENT & ANALYTICS
+    // =========================================================================
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
         const parsed = JSON.parse(raw);
         return {
-          activeVehicleId: parsed.activeVehicleId || (parsed.vehicles?.[0]?.id ?? DEFAULT_STATE.activeVehicleId),
-          serviceTypes: Array.isArray(parsed.serviceTypes) && parsed.serviceTypes.length ? parsed.serviceTypes : [...DEFAULT_SERVICE_TYPES],
-          expenseTypes: Array.isArray(parsed.expenseTypes) && parsed.expenseTypes.length ? parsed.expenseTypes : [...DEFAULT_EXPENSE_TYPES],
-          googleDrive: parsed.googleDrive || { clientId: '', lastSynced: null },
-          vehicles: Array.isArray(parsed.vehicles) && parsed.vehicles.length ? parsed.vehicles : [...DEFAULT_STATE.vehicles],
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          serviceTypes: Array.isArray(parsed.serviceTypes) && parsed.serviceTypes.length
+            ? parsed.serviceTypes
+            : [...DEFAULT_SERVICE_TYPES],
+          expenseTypes: Array.isArray(parsed.expenseTypes) && parsed.expenseTypes.length
+            ? parsed.expenseTypes
+            : [...DEFAULT_EXPENSE_TYPES],
+          googleDrive: {
+            clientId: parsed.googleDrive?.clientId || '',
+            lastSynced: parsed.googleDrive?.lastSynced || null
+          },
+          vehicles: Array.isArray(parsed.vehicles) && parsed.vehicles.length
+            ? parsed.vehicles
+            : JSON.parse(JSON.stringify(DEFAULT_STATE.vehicles)),
           logs: Array.isArray(parsed.logs) ? parsed.logs : []
         };
-      } catch (e) {
-        console.error('Failed to load state:', e);
+      } catch (err) {
+        console.warn('Failed to parse saved state, falling back to defaults:', err);
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
     }
@@ -737,165 +813,184 @@
         if (!skipCloudPush && gdriveAccessToken) {
           pushStateToGoogleDrive(true);
         }
-      } catch (e) {
-        showToast('Storage quota warning: could not save locally.', 'error');
+      } catch (err) {
+        showToast('Could not save data locally (storage full).', 'error');
       }
     }
 
-    // =========================================================================
-    // 2. ANALYTICS & FUEL ECONOMY ENGINE
-    // =========================================================================
     function getActiveVehicle() {
-      return appState.vehicles.find(v => v.id === appState.activeVehicleId) || appState.vehicles[0];
+      let veh = appState.vehicles.find(v => v.id === appState.activeVehicleId);
+      if (!veh) {
+        veh = appState.vehicles[0];
+        if (veh) appState.activeVehicleId = veh.id;
+      }
+      return veh;
+    }
+
+    function formatCurrency(amount) {
+      const num = Number(amount) || 0;
+      return '₱' + num.toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatNumber(num, decimals = 0) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
     }
 
     function computeVehicleAnalytics(vehicleId) {
-      const vehicle = appState.vehicles.find(v => v.id === vehicleId);
       const vehicleLogs = appState.logs
         .filter(l => l.vehicleId === vehicleId)
-        .sort((a, b) => (a.odometer - b.odometer) || a.date.localeCompare(b.date));
+        .sort((a, b) => {
+          const dateDiff = (a.date || '').localeCompare(b.date || '');
+          if (dateDiff !== 0) return dateDiff;
+          return (Number(a.odometer) || 0) - (Number(b.odometer) || 0);
+        });
 
       const fuelLogs = vehicleLogs.filter(l => String(l.category || '').trim().toLowerCase() === 'fuel');
       const serviceLogs = vehicleLogs.filter(l => String(l.category || '').trim().toLowerCase() === 'service');
       const expenseLogs = vehicleLogs.filter(l => String(l.category || '').trim().toLowerCase() === 'expense');
 
-      const totalFuelSpend = fuelLogs.reduce((sum, l) => sum + (Number.isFinite(Number(l.totalCost)) ? Number(l.totalCost) : 0), 0);
-      const totalLiters = fuelLogs.reduce((sum, l) => sum + (Number.isFinite(Number(l.liters)) ? Number(l.liters) : 0), 0);
-      const serviceSpend = serviceLogs.reduce((sum, l) => sum + (Number.isFinite(Number(l.totalCost)) ? Number(l.totalCost) : 0), 0);
-      const expenseSpend = expenseLogs.reduce((sum, l) => sum + (Number.isFinite(Number(l.totalCost)) ? Number(l.totalCost) : 0), 0);
+      const totalFuelSpend = fuelLogs.reduce((sum, l) => sum + (Number(l.totalCost) || 0), 0);
+      const totalLiters = fuelLogs.reduce((sum, l) => sum + (Number(l.liters) || 0), 0);
+      const serviceSpend = serviceLogs.reduce((sum, l) => sum + (Number(l.totalCost) || 0), 0);
+      const expenseSpend = expenseLogs.reduce((sum, l) => sum + (Number(l.totalCost) || 0), 0);
+      const otherSpend = serviceSpend + expenseSpend;
 
-      // Calculate full-tank to full-tank km/L intervals (accounting for partial fill-ups in between)
-      const kmlByLogId = {};
-      let lastFullOdo = null;
+      // Full-tank-to-full-tank km/L computation
+      const kmlById = {};
+      let lastFullTankOdo = null;
       let pendingLiters = 0;
-      let totalValidKm = 0;
-      let totalValidLiters = 0;
-      let lastIntervalKml = null;
+      let validEconomyKm = 0;
+      let validEconomyLiters = 0;
+      let lastFillupKml = null;
 
-      for (const log of fuelLogs) {
-        const odo = Number(log.odometer) || 0;
-        const liters = Number(log.liters) || 0;
-        if (liters <= 0) continue;
+      for (const fl of fuelLogs) {
+        const odo = Number(fl.odometer) || 0;
+        const liters = Number(fl.liters) || 0;
+        const isFull = fl.isFullTank !== false;
 
-        if (lastFullOdo === null) {
-          if (log.isFullTank) {
-            lastFullOdo = odo;
+        if (lastFullTankOdo === null) {
+          if (isFull && odo > 0) {
+            lastFullTankOdo = odo;
             pendingLiters = 0;
           }
-        } else {
+          continue;
+        }
+
+        if (!isFull) {
           pendingLiters += liters;
-          if (log.isFullTank && odo > lastFullOdo && pendingLiters > 0) {
-            const dist = odo - lastFullOdo;
-            const kml = dist / pendingLiters;
-            kmlByLogId[log.id] = kml;
-            totalValidKm += dist;
-            totalValidLiters += pendingLiters;
-            lastIntervalKml = kml;
-            lastFullOdo = odo;
-            pendingLiters = 0;
+        } else {
+          const dist = odo - lastFullTankOdo;
+          const totalCycleLiters = liters + pendingLiters;
+          if (dist > 0 && totalCycleLiters > 0) {
+            const kml = dist / totalCycleLiters;
+            kmlById[fl.id] = kml;
+            lastFillupKml = kml;
+            validEconomyKm += dist;
+            validEconomyLiters += totalCycleLiters;
           }
+          if (odo > 0) lastFullTankOdo = odo;
+          pendingLiters = 0;
         }
       }
 
-      const avgKml = totalValidLiters > 0 ? (totalValidKm / totalValidLiters) : null;
+      const avgKml = validEconomyLiters > 0 ? (validEconomyKm / validEconomyLiters) : null;
 
-      // Tracked distance & total cost per km
-      const allOdos = vehicleLogs.map(l => Number(l.odometer) || 0).filter(n => n > 0);
-      const minOdo = allOdos.length ? Math.min(...allOdos) : (vehicle?.odometer || 0);
-      const maxOdo = Math.max(vehicle?.odometer || 0, allOdos.length ? Math.max(...allOdos) : 0);
-      const distanceTracked = maxOdo > minOdo ? (maxOdo - minOdo) : 0;
-      const grandTotalSpend = totalFuelSpend + serviceSpend + expenseSpend;
-      const costPerKm = distanceTracked > 0 ? (grandTotalSpend / distanceTracked) : null;
+      const odometers = vehicleLogs.map(l => Number(l.odometer) || 0).filter(o => o > 0);
+      const minOdo = odometers.length ? Math.min(...odometers) : 0;
+      const maxOdo = odometers.length ? Math.max(...odometers) : 0;
+      const trackedDistance = maxOdo > minOdo ? (maxOdo - minOdo) : 0;
+      const grandTotalSpend = totalFuelSpend + otherSpend;
+      const costPerKm = trackedDistance > 0 ? (grandTotalSpend / trackedDistance) : null;
 
       return {
-        currentOdometer: maxOdo,
-        avgKml,
-        lastIntervalKml,
+        vehicleLogs,
         totalFuelSpend,
         totalLiters,
         serviceSpend,
         expenseSpend,
-        otherSpend: serviceSpend + expenseSpend,
-        distanceTracked,
+        otherSpend,
+        avgKml,
+        lastFillupKml,
+        kmlById,
+        trackedDistance,
         costPerKm,
-        kmlByLogId
+        maxOdo
       };
     }
 
     // =========================================================================
-    // 3. RENDERING UI
+    // 3. DASHBOARD & TIMELINE RENDERING
     // =========================================================================
-    function formatCurrency(val) {
-      return '₱' + Number(val || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function formatDateReadable(isoDate) {
-      if (!isoDate) return '';
-      const [y, m, d] = isoDate.split('-').map(Number);
-      if (!y || !m || !d) return isoDate;
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    }
-
     function renderAll() {
-      renderVehicleSelector();
-      renderDashboardAndMetrics();
-      renderCategoryOptionLists();
-      renderTimeline();
-      updateSyncUiStatus();
-    }
-
-    function renderVehicleSelector() {
-      const select = document.getElementById('vehicle-selector');
-      select.innerHTML = appState.vehicles.map(v =>
-        `<option value="${v.id}" ${v.id === appState.activeVehicleId ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.plate)})</option>`
-      ).join('');
-    }
-
-    function renderDashboardAndMetrics() {
       const vehicle = getActiveVehicle();
       if (!vehicle) return;
 
+      renderVehicleSelector();
+      renderCategoryOptionLists();
+      updateSyncUiStatus();
+
       const stats = computeVehicleAnalytics(vehicle.id);
+      const displayOdo = Math.max(Number(vehicle.odometer) || 0, stats.maxOdo || 0);
 
       document.getElementById('banner-vehicle-name').textContent = vehicle.name;
       document.getElementById('banner-vehicle-plate').textContent = vehicle.plate;
       document.getElementById('banner-fuel-type').textContent = vehicle.fuelType;
-      document.getElementById('banner-odometer').textContent = `${stats.currentOdometer.toLocaleString()} km`;
+      document.getElementById('banner-odometer').textContent = `${formatNumber(displayOdo)} km`;
 
-      document.getElementById('stat-avg-kml').textContent = stats.avgKml ? `${stats.avgKml.toFixed(2)} km/L` : '-- km/L';
-      document.getElementById('stat-last-kml').textContent = stats.lastIntervalKml
-        ? `Last fill-up: ${stats.lastIntervalKml.toFixed(2)} km/L`
+      document.getElementById('stat-avg-kml').textContent = stats.avgKml !== null
+        ? `${stats.avgKml.toFixed(2)} km/L`
+        : '-- km/L';
+      document.getElementById('stat-last-kml').textContent = stats.lastFillupKml !== null
+        ? `Last fill-up: ${stats.lastFillupKml.toFixed(2)} km/L`
         : 'Log 2 full tanks to compute';
 
       document.getElementById('stat-fuel-spend').textContent = formatCurrency(stats.totalFuelSpend);
       document.getElementById('stat-fuel-liters').textContent = `${stats.totalLiters.toFixed(1)} L logged`;
 
       document.getElementById('stat-other-spend').textContent = formatCurrency(stats.otherSpend);
-      document.getElementById('stat-other-breakdown').textContent = `PMS ${formatCurrency(stats.serviceSpend)} • Fees ${formatCurrency(stats.expenseSpend)}`;
+      document.getElementById('stat-other-breakdown').textContent =
+        `PMS ${formatCurrency(stats.serviceSpend)} • Fees ${formatCurrency(stats.expenseSpend)}`;
 
-      document.getElementById('stat-cost-per-km').textContent = stats.costPerKm ? `₱${stats.costPerKm.toFixed(2)} / km` : '-- / km';
-      document.getElementById('stat-distance-tracked').textContent = `Over ${stats.distanceTracked.toLocaleString()} km tracked`;
+      document.getElementById('stat-cost-per-km').textContent = stats.costPerKm !== null
+        ? `${formatCurrency(stats.costPerKm)} / km`
+        : '-- / km';
+      document.getElementById('stat-distance-tracked').textContent =
+        `Over ${formatNumber(stats.trackedDistance)} km tracked`;
+
+      renderTimeline(stats);
+    }
+
+    function renderVehicleSelector() {
+      const sel = document.getElementById('vehicle-selector');
+      sel.innerHTML = appState.vehicles.map(v =>
+        `<option value="${escapeHtml(v.id)}" ${v.id === appState.activeVehicleId ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.plate)})</option>`
+      ).join('');
     }
 
     function renderCategoryOptionLists() {
-      const sortedServices = [...appState.serviceTypes].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-      const sortedExpenses = [...appState.expenseTypes].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+      const sortedServices = [...appState.serviceTypes].sort((a, b) => a.localeCompare(b));
+      const sortedExpenses = [...appState.expenseTypes].sort((a, b) => a.localeCompare(b));
 
-      const serviceSelect = document.getElementById('service-type');
-      const prevService = serviceSelect.value;
-      serviceSelect.innerHTML = sortedServices.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-      if (prevService && sortedServices.includes(prevService)) serviceSelect.value = prevService;
+      const svcSelect = document.getElementById('service-type');
+      const prevSvc = svcSelect.value;
+      svcSelect.innerHTML = sortedServices.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      if (sortedServices.includes(prevSvc)) svcSelect.value = prevSvc;
 
-      const expenseSelect = document.getElementById('expense-type');
-      const prevExpense = expenseSelect.value;
-      expenseSelect.innerHTML = sortedExpenses.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join('');
-      if (prevExpense && sortedExpenses.includes(prevExpense)) expenseSelect.value = prevExpense;
+      const expSelect = document.getElementById('expense-type');
+      const prevExp = expSelect.value;
+      expSelect.innerHTML = sortedExpenses.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join('');
+      if (sortedExpenses.includes(prevExp)) expSelect.value = prevExp;
 
-      // Also update Settings lists if present
-      const sList = document.getElementById('settings-service-types-list');
-      if (sList) {
-        sList.innerHTML = sortedServices.map(s => `
+      const svcListEl = document.getElementById('settings-service-types-list');
+      if (svcListEl) {
+        svcListEl.innerHTML = sortedServices.map(s => `
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-200">
             <span>${escapeHtml(s)}</span>
             <button type="button" onclick="removeOptionFromSettings('service', '${escapeJs(s)}')" class="text-slate-500 hover:text-rose-400 font-bold">&times;</button>
@@ -903,9 +998,9 @@
         `).join('');
       }
 
-      const eList = document.getElementById('settings-expense-types-list');
-      if (eList) {
-        eList.innerHTML = sortedExpenses.map(e => `
+      const expListEl = document.getElementById('settings-expense-types-list');
+      if (expListEl) {
+        expListEl.innerHTML = sortedExpenses.map(e => `
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-200">
             <span>${escapeHtml(e)}</span>
             <button type="button" onclick="removeOptionFromSettings('expense', '${escapeJs(e)}')" class="text-slate-500 hover:text-rose-400 font-bold">&times;</button>
@@ -914,92 +1009,72 @@
       }
     }
 
-    function renderTimeline() {
-      const vehicle = getActiveVehicle();
-      if (!vehicle) return;
-
-      const stats = computeVehicleAnalytics(vehicle.id);
+    function renderTimeline(stats) {
       const feed = document.getElementById('timeline-feed');
-
-      const filtered = appState.logs
-        .filter(l => l.vehicleId === vehicle.id)
-        .filter(l => activeFilter === 'all' || l.category === activeFilter)
-        .sort((a, b) => b.date.localeCompare(a.date) || (b.odometer - a.odometer));
+      const filtered = [...stats.vehicleLogs]
+        .reverse()
+        .filter(l => activeFilter === 'all' || String(l.category).toLowerCase() === activeFilter);
 
       if (!filtered.length) {
         feed.innerHTML = `
           <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-8 text-center">
-            <p class="text-sm font-semibold text-slate-300">No entries found for this filter</p>
-            <p class="text-xs text-slate-500 mt-1">Click "+ Log Entry" above to record a fill-up, service, or expense.</p>
+            <p class="text-sm font-semibold text-slate-300">No ${activeFilter === 'all' ? '' : activeFilter + ' '}entries logged yet</p>
+            <p class="text-xs text-slate-500 mt-1">Click "+ Log Entry" above or import a Drivvo CSV spreadsheet.</p>
           </div>
         `;
         return;
       }
 
-      feed.innerHTML = filtered.map(log => {
-        const isFuel = log.category === 'fuel';
-        const isService = log.category === 'service';
+      feed.innerHTML = filtered.map(item => {
+        const cat = String(item.category || 'expense').toLowerCase();
+        const kml = stats.kmlById[item.id];
 
-        const badgeColor = isFuel
-          ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-          : isService
-            ? 'bg-sky-500/10 text-sky-400 border-sky-500/20'
-            : 'bg-purple-500/10 text-purple-400 border-purple-500/20';
+        let iconBg = 'bg-purple-500/10 text-purple-400 border-purple-500/20';
+        let badgeHtml = `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300">Expense</span>`;
+        let iconSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>`;
+        let subLine = `${escapeHtml(item.date)} • ${formatNumber(item.odometer)} km`;
+        if (item.vendor) subLine += ` • ${escapeHtml(item.vendor)}`;
 
-        const iconSvg = isFuel
-          ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h10M6 20V5a1 1 0 011-1h6a1 1 0 011 1v15M6 10h8M14 7l3 3v6a1.5 1.5 0 003 0v-4l-1.5-1.5" /></svg>`
-          : isService
-            ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" /></svg>`
-            : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>`;
-
-        const kmlVal = isFuel ? stats.kmlByLogId[log.id] : null;
-        const kmlBadge = kmlVal
-          ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">${kmlVal.toFixed(2)} km/L</span>`
-          : (isFuel && !log.isFullTank
-              ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-400">Partial</span>`
-              : '');
-
-        const subDetails = isFuel
-          ? `${Number(log.liters || 0).toFixed(2)} L @ ₱${Number(log.pricePerLiter || 0).toFixed(2)}/L`
-          : (log.vendor ? escapeHtml(log.vendor) : (isService ? 'Maintenance / PMS' : 'Vehicle Expense'));
+        if (cat === 'fuel') {
+          iconBg = 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+          badgeHtml = kml
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">${kml.toFixed(2)} km/L</span>`
+            : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-400">${item.isFullTank !== false ? 'Full Tank' : 'Partial'}</span>`;
+          iconSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h10M6 20V5a1 1 0 011-1h6a1 1 0 011 1v15M6 10h8M14 7l3 3v6a1.5 1.5 0 003 0v-4l-1.5-1.5"/></svg>`;
+          subLine = `${escapeHtml(item.date)} • ${formatNumber(item.odometer)} km • ${(Number(item.liters) || 0).toFixed(2)} L @ ₱${(Number(item.pricePerLiter) || 0).toFixed(2)}/L`;
+        } else if (cat === 'service') {
+          iconBg = 'bg-sky-500/10 text-sky-400 border-sky-500/20';
+          badgeHtml = `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300">Service</span>`;
+          iconSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>`;
+        }
 
         return `
-          <article class="bg-slate-900/90 hover:bg-slate-900 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 transition group">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-start gap-3 min-w-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border ${badgeColor} flex items-center justify-center shrink-0 mt-0.5">
-                  ${iconSvg}
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(log.title || (isFuel ? 'Fuel Fill-up' : 'Entry'))}</h3>
-                    ${kmlBadge}
-                  </div>
-                  <div class="flex items-center gap-2 text-xs text-slate-400 mt-0.5 flex-wrap">
-                    <span>${formatDateReadable(log.date)}</span>
-                    <span class="text-slate-600">•</span>
-                    <span class="font-medium text-slate-300">${Number(log.odometer || 0).toLocaleString()} km</span>
-                    <span class="text-slate-600">•</span>
-                    <span>${subDetails}</span>
-                  </div>
-                  ${log.notes ? `<p class="text-xs text-slate-400/90 mt-1.5 italic">"${escapeHtml(log.notes)}"</p>` : ''}
-                </div>
+          <article class="bg-slate-900/90 hover:bg-slate-900 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 flex items-start justify-between gap-3 transition group">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border ${iconBg} flex items-center justify-center shrink-0 mt-0.5">
+                ${iconSvg}
               </div>
-
-              <div class="flex flex-col items-end shrink-0">
-                <span class="text-sm sm:text-base font-extrabold text-white">${formatCurrency(log.totalCost)}</span>
-                <div class="flex items-center gap-1 mt-1.5 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition">
-                  <button onclick="editLog('${log.id}')" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                    </svg>
-                  </button>
-                  <button onclick="deleteLog('${log.id}')" title="Delete" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </button>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(item.title || 'Entry')}</h3>
+                  ${badgeHtml}
                 </div>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">${subLine}</p>
+                ${item.notes ? `<p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHtml(item.notes)}</p>` : ''}
+              </div>
+            </div>
+
+            <div class="flex flex-col items-end shrink-0 gap-1.5">
+              <span class="text-xs sm:text-sm font-extrabold text-white">${formatCurrency(item.totalCost)}</span>
+              <div class="flex items-center gap-1.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                <button type="button" onclick="editLogEntry('${escapeJs(item.id)}')" title="Edit"
+                  class="p-1 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+                <button type="button" onclick="deleteLogEntry('${escapeJs(item.id)}')" title="Delete"
+                  class="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
               </div>
             </div>
           </article>
@@ -1008,27 +1083,8 @@
     }
 
     // =========================================================================
-    // 4. LOG MODAL & FORM HANDLERS
+    // 4. LOG MODAL & ENTRY CRUD HANDLERS
     // =========================================================================
-    document.getElementById('vehicle-selector').addEventListener('change', (e) => {
-      appState.activeVehicleId = e.target.value;
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById('filter-tabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('.filter-btn');
-      if (!btn) return;
-      activeFilter = btn.dataset.filter;
-      document.querySelectorAll('.filter-btn').forEach(b => {
-        const active = b.dataset.filter === activeFilter;
-        b.className = active
-          ? 'filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition text-center'
-          : 'filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition text-center';
-      });
-      renderTimeline();
-    });
-
     function toggleLogDropdown(e) {
       e.stopPropagation();
       document.getElementById('log-dropdown-menu').classList.toggle('hidden');
@@ -1039,74 +1095,94 @@
     }
 
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#log-dropdown-btn') && !e.target.closest('#log-dropdown-menu')) {
-        closeLogDropdown();
+      const menu = document.getElementById('log-dropdown-menu');
+      const btn = document.getElementById('log-dropdown-btn');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
       }
     });
 
-    function openLogModal(category = 'fuel', existingLog = null) {
-      renderCategoryOptionLists();
-      const modal = document.getElementById('log-modal');
-      const form = document.getElementById('log-form');
-      form.reset();
+    document.getElementById('vehicle-selector').addEventListener('change', (e) => {
+      appState.activeVehicleId = e.target.value;
+      saveState(true);
+      renderAll();
+    });
 
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          const isActive = b.dataset.filter === activeFilter;
+          b.className = isActive
+            ? 'filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition text-center'
+            : 'filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition text-center';
+        });
+        renderAll();
+      });
+    });
+
+    function openLogModal(category = 'fuel', existingEntry = null) {
       const vehicle = getActiveVehicle();
       const stats = computeVehicleAnalytics(vehicle.id);
+      const latestOdo = Math.max(Number(vehicle.odometer) || 0, stats.maxOdo || 0);
 
-      document.getElementById('log-id').value = existingLog ? existingLog.id : '';
-      document.getElementById('log-date').value = existingLog ? existingLog.date : new Date().toISOString().slice(0, 10);
-      document.getElementById('log-odometer').value = existingLog ? existingLog.odometer : (stats.currentOdometer || '');
-      document.getElementById('log-notes').value = existingLog ? (existingLog.notes || '') : '';
+      document.getElementById('log-form').reset();
+      document.getElementById('log-id').value = existingEntry ? existingEntry.id : '';
+      document.getElementById('log-date').value = existingEntry
+        ? existingEntry.date
+        : new Date().toISOString().slice(0, 10);
+      document.getElementById('log-odometer').value = existingEntry
+        ? existingEntry.odometer
+        : (latestOdo || '');
+      document.getElementById('log-notes').value = existingEntry ? (existingEntry.notes || '') : '';
 
-      switchLogCategory(existingLog ? existingLog.category : category);
+      switchLogCategory(existingEntry ? existingEntry.category : category, Boolean(existingEntry));
 
-      if (existingLog) {
-        if (existingLog.category === 'fuel') {
-          document.getElementById('fuel-liters').value = existingLog.liters || '';
-          document.getElementById('fuel-price-per-liter').value = existingLog.pricePerLiter || '';
-          document.getElementById('fuel-total-cost').value = existingLog.totalCost || '';
-          document.getElementById('fuel-station').value = existingLog.title || '';
-          document.getElementById('fuel-full-tank').checked = existingLog.isFullTank !== false;
-        } else if (existingLog.category === 'service') {
-          ensureOptionExists('service', existingLog.title);
-          document.getElementById('service-type').value = existingLog.title;
-          document.getElementById('service-cost').value = existingLog.totalCost || '';
-          document.getElementById('service-vendor').value = existingLog.vendor || '';
-        } else if (existingLog.category === 'expense') {
-          ensureOptionExists('expense', existingLog.title);
-          document.getElementById('expense-type').value = existingLog.title;
-          document.getElementById('expense-cost').value = existingLog.totalCost || '';
-          document.getElementById('expense-vendor').value = existingLog.vendor || '';
+      if (existingEntry) {
+        if (existingEntry.category === 'fuel') {
+          document.getElementById('fuel-liters').value = existingEntry.liters || '';
+          document.getElementById('fuel-price-per-liter').value = existingEntry.pricePerLiter || '';
+          document.getElementById('fuel-total-cost').value = existingEntry.totalCost || '';
+          document.getElementById('fuel-station').value = existingEntry.title || '';
+          document.getElementById('fuel-full-tank').checked = existingEntry.isFullTank !== false;
+        } else if (existingEntry.category === 'service') {
+          ensureOptionExists('service', existingEntry.title);
+          document.getElementById('service-type').value = existingEntry.title;
+          document.getElementById('service-cost').value = existingEntry.totalCost || '';
+          document.getElementById('service-vendor').value = existingEntry.vendor || '';
+        } else if (existingEntry.category === 'expense') {
+          ensureOptionExists('expense', existingEntry.title);
+          document.getElementById('expense-type').value = existingEntry.title;
+          document.getElementById('expense-cost').value = existingEntry.totalCost || '';
+          document.getElementById('expense-vendor').value = existingEntry.vendor || '';
         }
       }
 
-      modal.classList.remove('hidden');
+      document.getElementById('log-modal').classList.remove('hidden');
     }
 
     function closeLogModal() {
       document.getElementById('log-modal').classList.add('hidden');
     }
 
-    function switchLogCategory(cat) {
+    function switchLogCategory(cat, isEditing = false) {
       document.getElementById('log-category').value = cat;
-
-      const dot = document.getElementById('log-modal-dot');
-      const title = document.getElementById('log-modal-title');
-      const isEdit = Boolean(document.getElementById('log-id').value);
 
       document.getElementById('fuel-fields').classList.toggle('hidden', cat !== 'fuel');
       document.getElementById('service-fields').classList.toggle('hidden', cat !== 'service');
       document.getElementById('expense-fields').classList.toggle('hidden', cat !== 'expense');
 
+      const dot = document.getElementById('log-modal-dot');
+      const title = document.getElementById('log-modal-title');
       if (cat === 'fuel') {
         dot.className = 'w-3 h-3 rounded-full bg-amber-400';
-        title.textContent = isEdit ? 'Edit Fuel Fill-up' : 'Log Fuel Fill-up';
+        title.textContent = isEditing ? 'Edit Fuel Fill-up' : 'Log Fuel Fill-up';
       } else if (cat === 'service') {
         dot.className = 'w-3 h-3 rounded-full bg-sky-400';
-        title.textContent = isEdit ? 'Edit Service / PMS' : 'Log Service / PMS';
+        title.textContent = isEditing ? 'Edit Service / PMS' : 'Log Service / PMS';
       } else {
         dot.className = 'w-3 h-3 rounded-full bg-purple-400';
-        title.textContent = isEdit ? 'Edit Expense' : 'Log Expense';
+        title.textContent = isEditing ? 'Edit Vehicle Expense' : 'Log Vehicle Expense';
       }
 
       document.querySelectorAll('.cat-tab-btn').forEach(btn => {
@@ -1129,27 +1205,29 @@
       if (changedField === 'liters' || changedField === 'ppl') {
         if (liters > 0 && ppl > 0) {
           totalEl.value = (liters * ppl).toFixed(2);
+        } else if (liters > 0 && total > 0 && changedField === 'liters') {
+          pplEl.value = (total / liters).toFixed(2);
         }
       } else if (changedField === 'total') {
-        if (total > 0 && ppl > 0 && (!liters || liters <= 0)) {
-          litersEl.value = (total / ppl).toFixed(2);
-        } else if (total > 0 && liters > 0) {
+        if (total > 0 && liters > 0) {
           pplEl.value = (total / liters).toFixed(2);
+        } else if (total > 0 && ppl > 0) {
+          litersEl.value = (total / ppl).toFixed(2);
         }
       }
     }
 
     function handleSaveLog(e) {
       e.preventDefault();
+      const vehicle = getActiveVehicle();
       const id = document.getElementById('log-id').value;
       const category = document.getElementById('log-category').value;
       const date = document.getElementById('log-date').value;
       const odometer = parseFloat(document.getElementById('log-odometer').value) || 0;
       const notes = document.getElementById('log-notes').value.trim();
-      const vehicle = getActiveVehicle();
 
       let entry = {
-        id: id || ('log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        id: id || ('log-' + Date.now()),
         vehicleId: vehicle.id,
         category,
         date,
@@ -1159,52 +1237,59 @@
 
       if (category === 'fuel') {
         const liters = parseFloat(document.getElementById('fuel-liters').value) || 0;
-        const pricePerLiter = parseFloat(document.getElementById('fuel-price-per-liter').value) || 0;
-        const totalCost = parseFloat(document.getElementById('fuel-total-cost').value) || (liters * pricePerLiter);
-        if (liters <= 0 || totalCost <= 0) {
-          showToast('Please enter valid fuel liters and cost.', 'error');
+        const ppl = parseFloat(document.getElementById('fuel-price-per-liter').value) || 0;
+        const totalCost = parseFloat(document.getElementById('fuel-total-cost').value) || (liters * ppl);
+        if (liters <= 0 && totalCost <= 0) {
+          showToast('Please enter fuel volume or total cost.', 'error');
           return;
         }
-        entry.liters = liters;
-        entry.pricePerLiter = pricePerLiter || (totalCost / liters);
-        entry.totalCost = totalCost;
-        entry.isFullTank = document.getElementById('fuel-full-tank').checked;
-        entry.title = document.getElementById('fuel-station').value.trim() || 'Fuel Fill-up';
+        entry = {
+          ...entry,
+          liters,
+          pricePerLiter: ppl || (liters > 0 ? totalCost / liters : 0),
+          totalCost,
+          isFullTank: document.getElementById('fuel-full-tank').checked,
+          title: document.getElementById('fuel-station').value.trim() || 'Fuel Fill-up'
+        };
       } else if (category === 'service') {
-        const totalCost = parseFloat(document.getElementById('service-cost').value) || 0;
-        entry.title = document.getElementById('service-type').value || 'Service / PMS';
-        entry.totalCost = totalCost;
-        entry.vendor = document.getElementById('service-vendor').value.trim();
+        entry = {
+          ...entry,
+          title: document.getElementById('service-type').value || 'Service / PMS',
+          totalCost: parseFloat(document.getElementById('service-cost').value) || 0,
+          vendor: document.getElementById('service-vendor').value.trim()
+        };
       } else {
-        const totalCost = parseFloat(document.getElementById('expense-cost').value) || 0;
-        entry.title = document.getElementById('expense-type').value || 'Vehicle Expense';
-        entry.totalCost = totalCost;
-        entry.vendor = document.getElementById('expense-vendor').value.trim();
+        entry = {
+          ...entry,
+          title: document.getElementById('expense-type').value || 'Vehicle Expense',
+          totalCost: parseFloat(document.getElementById('expense-cost').value) || 0,
+          vendor: document.getElementById('expense-vendor').value.trim()
+        };
       }
 
       if (id) {
         const idx = appState.logs.findIndex(l => l.id === id);
         if (idx !== -1) appState.logs[idx] = entry;
       } else {
-        appState.logs.unshift(entry);
+        appState.logs.push(entry);
       }
 
-      if (odometer > (vehicle.odometer || 0)) {
+      if (odometer > (Number(vehicle.odometer) || 0)) {
         vehicle.odometer = odometer;
       }
 
       saveState();
       closeLogModal();
       renderAll();
-      showToast(id ? 'Entry updated.' : 'Entry saved!', 'success');
+      showToast(id ? 'Entry updated!' : 'Entry saved!', 'success');
     }
 
-    function editLog(id) {
-      const log = appState.logs.find(l => l.id === id);
-      if (log) openLogModal(log.category, log);
+    function editLogEntry(id) {
+      const item = appState.logs.find(l => l.id === id);
+      if (item) openLogModal(item.category, item);
     }
 
-    function deleteLog(id) {
+    function deleteLogEntry(id) {
       appState.logs = appState.logs.filter(l => l.id !== id);
       saveState();
       renderAll();
@@ -1212,19 +1297,19 @@
     }
 
     // =========================================================================
-    // 5. SETTINGS, VEHICLES & CUSTOM CATEGORIES
+    // 5. SETTINGS, GARAGE PROFILES & BACKUPS
     // =========================================================================
     function openSettingsModal() {
       renderGarageList();
       renderCategoryOptionLists();
       document.getElementById('gdrive-client-id').value = appState.googleDrive?.clientId || '';
       updateSyncUiStatus();
+      hideVehicleForm();
       document.getElementById('settings-modal').classList.remove('hidden');
     }
 
     function closeSettingsModal() {
       document.getElementById('settings-modal').classList.add('hidden');
-      hideVehicleForm();
     }
 
     function renderGarageList() {
@@ -1232,18 +1317,18 @@
       list.innerHTML = appState.vehicles.map(v => {
         const isActive = v.id === appState.activeVehicleId;
         return `
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border ${isActive ? 'border-emerald-500/50' : 'border-slate-800'}">
+          <div class="flex items-center justify-between gap-2 bg-slate-950 border ${isActive ? 'border-emerald-500/50' : 'border-slate-800'} rounded-xl px-3.5 py-2.5">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(v.name)}</span>
-                <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${escapeHtml(v.plate)}</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${escapeHtml(v.plate)}</span>
                 ${isActive ? '<span class="text-[10px] font-bold text-emerald-400">Active</span>' : ''}
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(v.fuelType)} • Odo: ${Number(v.odometer || 0).toLocaleString()} km</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(v.fuelType)} • ${formatNumber(v.odometer)} km</div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="editVehicle('${v.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Edit</button>
-              ${appState.vehicles.length > 1 ? `<button type="button" onclick="deleteVehicle('${v.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-xs text-rose-300">Remove</button>` : ''}
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="editVehicle('${escapeJs(v.id)}')" class="text-xs font-semibold text-slate-300 hover:text-white px-2 py-1 rounded bg-slate-800">Edit</button>
+              ${appState.vehicles.length > 1 ? `<button type="button" onclick="deleteVehicle('${escapeJs(v.id)}')" class="text-xs font-semibold text-rose-400 hover:text-rose-300 px-2 py-1 rounded bg-rose-950/40">Delete</button>` : ''}
             </div>
           </div>
         `;
@@ -1261,7 +1346,7 @@
     }
 
     function editVehicle(id) {
-      const v = appState.vehicles.find(item => item.id === id);
+      const v = appState.vehicles.find(veh => veh.id === id);
       if (!v) return;
       document.getElementById('veh-id').value = v.id;
       document.getElementById('veh-form-title').textContent = 'Edit Vehicle';
@@ -1280,12 +1365,12 @@
       e.preventDefault();
       const id = document.getElementById('veh-id').value;
       const name = document.getElementById('veh-name').value.trim();
-      const plate = document.getElementById('veh-plate').value.trim();
+      const plate = document.getElementById('veh-plate').value.trim().toUpperCase();
       const fuelType = document.getElementById('veh-fuel').value.trim();
       const odometer = parseFloat(document.getElementById('veh-odo').value) || 0;
 
       if (id) {
-        const v = appState.vehicles.find(item => item.id === id);
+        const v = appState.vehicles.find(veh => veh.id === id);
         if (v) Object.assign(v, { name, plate, fuelType, odometer });
       } else {
         const newId = 'veh-' + Date.now();
@@ -1297,7 +1382,7 @@
       hideVehicleForm();
       renderGarageList();
       renderAll();
-      showToast('Vehicle profile saved.', 'success');
+      showToast('Vehicle profile saved!', 'success');
     }
 
     function deleteVehicle(id) {
@@ -1316,9 +1401,9 @@
     function ensureOptionExists(kind, label) {
       const clean = String(label || '').trim();
       if (!clean) return;
-      const arr = kind === 'service' ? appState.serviceTypes : appState.expenseTypes;
-      if (!arr.some(item => item.toLowerCase() === clean.toLowerCase())) {
-        arr.push(clean);
+      const list = kind === 'service' ? appState.serviceTypes : appState.expenseTypes;
+      if (!list.some(item => item.toLowerCase() === clean.toLowerCase())) {
+        list.push(clean);
         renderCategoryOptionLists();
       }
     }
@@ -1330,27 +1415,19 @@
       ensureOptionExists(kind, val);
       input.value = '';
       saveState();
-      showToast(`Added "${val}".`, 'success');
+      showToast(`Added "${val}"`, 'success');
     }
 
-    function removeOptionFromSettings(kind, label) {
+    function removeOptionFromSettings(kind, value) {
       if (kind === 'service') {
         if (appState.serviceTypes.length <= 1) return;
-        appState.serviceTypes = appState.serviceTypes.filter(s => s !== label);
+        appState.serviceTypes = appState.serviceTypes.filter(s => s !== value);
       } else {
         if (appState.expenseTypes.length <= 1) return;
-        appState.expenseTypes = appState.expenseTypes.filter(e => e !== label);
+        appState.expenseTypes = appState.expenseTypes.filter(e => e !== value);
       }
       saveState();
       renderCategoryOptionLists();
-    }
-
-    function clearVehicleLogs() {
-      const vehicle = getActiveVehicle();
-      appState.logs = appState.logs.filter(l => l.vehicleId !== vehicle.id);
-      saveState();
-      renderAll();
-      showToast(`Cleared all logs for ${vehicle.name}.`, 'info');
     }
 
     function exportJsonBackup() {
@@ -1361,7 +1438,7 @@
       a.download = `odotrack-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('JSON backup exported.', 'success');
+      showToast('JSON backup downloaded!', 'success');
     }
 
     function importJsonBackup(event) {
@@ -1370,34 +1447,86 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const imported = JSON.parse(e.target.result);
-          if (!Array.isArray(imported.vehicles) || !Array.isArray(imported.logs)) {
-            throw new Error('Invalid OdoTrack JSON structure.');
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.vehicles) || !Array.isArray(parsed.logs)) {
+            throw new Error('Invalid backup format');
           }
           appState = {
-            ...appState,
-            ...imported,
-            serviceTypes: imported.serviceTypes?.length ? imported.serviceTypes : [...DEFAULT_SERVICE_TYPES],
-            expenseTypes: imported.expenseTypes?.length ? imported.expenseTypes : [...DEFAULT_EXPENSE_TYPES]
+            ...loadState(),
+            ...parsed
           };
           saveState();
-          renderAll();
           renderGarageList();
+          renderAll();
           showToast('Backup restored successfully!', 'success');
         } catch (err) {
           showToast('Invalid JSON backup file.', 'error');
         }
       };
       reader.readAsText(file);
-      event.target.value = '';
+    }
+
+    function clearVehicleLogs() {
+      const vehicle = getActiveVehicle();
+      appState.logs = appState.logs.filter(l => l.vehicleId !== vehicle.id);
+      saveState();
+      renderAll();
+      showToast(`Cleared logs for ${vehicle.name}.`, 'info');
+    }
+
+    function parseCsvRow(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function normalizeDateString(raw) {
+      if (!raw) return new Date().toISOString().slice(0, 10);
+      const clean = String(raw).trim().split(' ')[0];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+      const slashParts = clean.split(/[\/\-]/);
+      if (slashParts.length === 3) {
+        if (slashParts[0].length === 4) {
+          return `${slashParts[0]}-${slashParts[1].padStart(2, '0')}-${slashParts[2].padStart(2, '0')}`;
+        }
+        const [p1, p2, p3] = slashParts;
+        const year = p3.length === 2 ? '20' + p3 : p3;
+        const month = Number(p1) > 12 ? p2 : p1;
+        const day = Number(p1) > 12 ? p1 : p2;
+        return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+      const parsed = new Date(raw);
+      return !isNaN(parsed.getTime())
+        ? parsed.toISOString().slice(0, 10)
+        : new Date().toISOString().slice(0, 10);
     }
 
     // =========================================================================
-    // 6. CSV / DRIVVO IMPORTER
+    // 6. CSV / DRIVVO IMPORTER WITH INTERACTIVE FIELD MAPPING
     // =========================================================================
     function openCsvModal() {
+      parsedCsvSections = [];
       parsedCsvRecords = [];
       document.getElementById('csv-file-input').value = '';
+      document.getElementById('csv-mapping-box').classList.add('hidden');
       document.getElementById('csv-preview-box').classList.add('hidden');
       document.getElementById('csv-confirm-btn').disabled = true;
       document.getElementById('csv-modal').classList.remove('hidden');
@@ -1407,127 +1536,202 @@
       document.getElementById('csv-modal').classList.add('hidden');
     }
 
-    function parseCsvRow(line) {
-      const result = [];
-      let cur = '';
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            cur += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === ',' && !inQuotes) {
-          result.push(cur.trim());
-          cur = '';
-        } else {
-          cur += ch;
+    function detectCsvMapping(headers, defaultCategory) {
+      const findIdx = (patterns) => {
+        for (const p of patterns) {
+          const idx = headers.findIndex(h => p.test(h.toLowerCase()));
+          if (idx !== -1) return idx;
         }
-      }
-      result.push(cur.trim());
-      return result;
-    }
+        return -1;
+      };
 
-    function normalizeDateString(raw) {
-      if (!raw) return new Date().toISOString().slice(0, 10);
-      const clean = raw.split(' ')[0].trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
-      const parts = clean.split(/[\/\-]/);
-      if (parts.length === 3) {
-        if (parts[0].length === 4) {
-          return `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
-        }
-        return `${parts[2]}-${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}`;
-      }
-      return clean;
+      return {
+        targetCategory: defaultCategory,
+        dateCol: findIdx([/^date/, /data/, /time/]),
+        odoCol: findIdx([/odometer/, /odo/, /km/, /mileage/]),
+        costCol: findIdx([/total\s*cost/, /^total$/, /cost/, /amount/, /value/, /price\s*paid/]),
+        titleCol: findIdx(
+          defaultCategory === 'fuel'
+            ? [/station/, /fuel/, /brand/, /grade/, /gas/, /type/, /title/]
+            : [/type/, /category/, /service/, /expense/, /title/, /reason/, /description/]
+        ),
+        litersCol: findIdx([/volume/, /liter/, /litre/, /qty/, /quantity/, /amount\s*\(l\)/]),
+        pplCol: findIdx([/price\s*\/\s*l/, /unit\s*price/, /price\s*per/, /^price$/]),
+        fullCol: findIdx([/full/, /tank/, /complete/]),
+        vendorCol: findIdx([/place/, /shop/, /vendor/, /merchant/, /workshop/, /local/, /establishment/]),
+        notesCol: findIdx([/note/, /remark/, /comment/, /obs/])
+      };
     }
 
     function handleCsvFileSelect(event) {
       const file = event.target.files?.[0];
       if (!file) return;
+
       const reader = new FileReader();
       reader.onload = (e) => {
-        const text = e.target.result || '';
-        parsedCsvRecords = parseDrivvoOrGenericCsv(text);
+        try {
+          const text = String(e.target.result || '').replace(/^\uFEFF/, '');
+          const lines = text.split(/\r?\n/);
+          const sections = [];
+          let currentSection = null;
 
-        const box = document.getElementById('csv-preview-box');
-        const summary = document.getElementById('csv-summary-text');
-        const previewList = document.getElementById('csv-preview-list');
-        const confirmBtn = document.getElementById('csv-confirm-btn');
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line) continue;
 
-        box.classList.remove('hidden');
-        summary.textContent = `${parsedCsvRecords.length} entries detected`;
-        confirmBtn.disabled = parsedCsvRecords.length === 0;
+            if (line.startsWith('##')) {
+              const secTitle = line.replace(/^#+\s*/, '').trim();
+              const lower = secTitle.toLowerCase();
+              let defaultCat = 'expense';
+              if (lower.includes('refuel') || lower.includes('fuel') || lower.includes('gas')) {
+                defaultCat = 'fuel';
+              } else if (lower.includes('service') || lower.includes('maint') || lower.includes('pms')) {
+                defaultCat = 'service';
+              } else if (lower.includes('vehicle') || lower.includes('info')) {
+                defaultCat = 'skip';
+              }
 
-        previewList.innerHTML = parsedCsvRecords.slice(0, 12).map(r => `
-          <div class="flex items-center justify-between py-1 border-b border-slate-800/60 text-slate-300">
-            <span class="truncate pr-2"><strong class="uppercase text-[10px] text-emerald-400 mr-1.5">${r.category}</strong>${escapeHtml(r.title)} (${r.date})</span>
-            <span class="font-mono shrink-0">${formatCurrency(r.totalCost)}</span>
-          </div>
-        `).join('') + (parsedCsvRecords.length > 12 ? `<div class="text-slate-500 pt-1">...and ${parsedCsvRecords.length - 12} more</div>` : '');
+              currentSection = {
+                name: secTitle,
+                headers: [],
+                rows: [],
+                mapping: null,
+                defaultCat
+              };
+              sections.push(currentSection);
+              continue;
+            }
+
+            const cells = parseCsvRow(line);
+            if (!cells.some(c => c !== '')) continue;
+
+            if (!currentSection) {
+              currentSection = {
+                name: 'Main Sheet',
+                headers: cells,
+                rows: [],
+                mapping: detectCsvMapping(cells, 'fuel'),
+                defaultCat: 'fuel'
+              };
+              sections.push(currentSection);
+            } else if (currentSection.headers.length === 0) {
+              currentSection.headers = cells;
+              currentSection.mapping = detectCsvMapping(cells, currentSection.defaultCat);
+            } else {
+              currentSection.rows.push(cells);
+            }
+          }
+
+          parsedCsvSections = sections.filter(s => s.headers.length > 0 && s.rows.length > 0);
+          if (!parsedCsvSections.length) {
+            showToast('No valid data rows found in CSV.', 'error');
+            return;
+          }
+
+          const secSelect = document.getElementById('csv-section-selector');
+          secSelect.innerHTML = parsedCsvSections.map((sec, idx) =>
+            `<option value="${idx}">${escapeHtml(sec.name)} (${sec.rows.length} rows)</option>`
+          ).join('');
+
+          document.getElementById('csv-mapping-box').classList.remove('hidden');
+          document.getElementById('csv-preview-box').classList.remove('hidden');
+          renderCsvSectionMapping();
+          rebuildCsvPreview();
+        } catch (err) {
+          console.error(err);
+          showToast('Failed to parse CSV file.', 'error');
+        }
       };
       reader.readAsText(file);
     }
 
-    function parseDrivvoOrGenericCsv(csvText) {
-      const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    function renderCsvSectionMapping() {
+      const idx = parseInt(document.getElementById('csv-section-selector').value, 10) || 0;
+      const section = parsedCsvSections[idx];
+      if (!section || !section.mapping) return;
+
+      const m = section.mapping;
+      document.getElementById('map-target-category').value = m.targetCategory;
+
+      const optionsHtml = `<option value="-1">— None / Auto —</option>` +
+        section.headers.map((h, i) => `<option value="${i}">${escapeHtml(h || `Column ${i + 1}`)}</option>`).join('');
+
+      document.querySelectorAll('.csv-col-select').forEach(sel => {
+        sel.innerHTML = optionsHtml;
+      });
+
+      document.getElementById('map-col-date').value = String(m.dateCol);
+      document.getElementById('map-col-odometer').value = String(m.odoCol);
+      document.getElementById('map-col-cost').value = String(m.costCol);
+      document.getElementById('map-col-title').value = String(m.titleCol);
+      document.getElementById('map-col-liters').value = String(m.litersCol);
+      document.getElementById('map-col-ppl').value = String(m.pplCol);
+      document.getElementById('map-col-full').value = String(m.fullCol);
+      document.getElementById('map-col-vendor').value = String(m.vendorCol);
+      document.getElementById('map-col-notes').value = String(m.notesCol);
+
+      const isFuel = m.targetCategory === 'fuel';
+      document.getElementById('map-fuel-liters-wrap').classList.toggle('hidden', !isFuel);
+      document.getElementById('map-fuel-ppl-wrap').classList.toggle('hidden', !isFuel);
+      document.getElementById('map-fuel-full-wrap').classList.toggle('hidden', !isFuel);
+      document.getElementById('map-vendor-wrap').classList.toggle('hidden', isFuel);
+    }
+
+    function updateCurrentSectionMapping() {
+      const idx = parseInt(document.getElementById('csv-section-selector').value, 10) || 0;
+      const section = parsedCsvSections[idx];
+      if (!section) return;
+
+      section.mapping = {
+        targetCategory: document.getElementById('map-target-category').value,
+        dateCol: parseInt(document.getElementById('map-col-date').value, 10),
+        odoCol: parseInt(document.getElementById('map-col-odometer').value, 10),
+        costCol: parseInt(document.getElementById('map-col-cost').value, 10),
+        titleCol: parseInt(document.getElementById('map-col-title').value, 10),
+        litersCol: parseInt(document.getElementById('map-col-liters').value, 10),
+        pplCol: parseInt(document.getElementById('map-col-ppl').value, 10),
+        fullCol: parseInt(document.getElementById('map-col-full').value, 10),
+        vendorCol: parseInt(document.getElementById('map-col-vendor').value, 10),
+        notesCol: parseInt(document.getElementById('map-col-notes').value, 10)
+      };
+
+      renderCsvSectionMapping();
+      rebuildCsvPreview();
+    }
+
+    function parseNumCell(val) {
+      if (val === undefined || val === null) return 0;
+      const cleaned = String(val).replace(/[^0-9.\-]/g, '');
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function rebuildCsvPreview() {
       const vehicle = getActiveVehicle();
       const records = [];
 
-      let currentSection = null;
-      let headers = [];
+      for (const sec of parsedCsvSections) {
+        const m = sec.mapping;
+        if (!m || m.targetCategory === 'skip') continue;
 
-      for (const line of lines) {
-        if (line.startsWith('##')) {
-          const sec = line.replace(/^#+\s*/, '').toLowerCase();
-          if (sec.includes('refuel') || sec.includes('fuel')) currentSection = 'fuel';
-          else if (sec.includes('service') || sec.includes('maint')) currentSection = 'service';
-          else if (sec.includes('expense')) currentSection = 'expense';
-          else currentSection = null;
-          headers = [];
-          continue;
-        }
+        for (const row of sec.rows) {
+          const getVal = (colIdx) => (colIdx >= 0 && colIdx < row.length ? row[colIdx] : '');
+          const date = normalizeDateString(getVal(m.dateCol));
+          const odometer = parseNumCell(getVal(m.odoCol));
+          const totalCost = parseNumCell(getVal(m.costCol));
+          const rawTitle = getVal(m.titleCol).trim();
+          const notes = getVal(m.notesCol).trim();
 
-        const cells = parseCsvRow(line);
-        if (!cells.length) continue;
+          if (m.targetCategory === 'fuel') {
+            const liters = parseNumCell(getVal(m.litersCol));
+            let ppl = parseNumCell(getVal(m.pplCol));
+            if (ppl <= 0 && liters > 0 && totalCost > 0) ppl = totalCost / liters;
+            const fullRaw = getVal(m.fullCol).toLowerCase();
+            const isFullTank = fullRaw === '' ? true : !['no', 'false', '0', 'partial'].includes(fullRaw);
 
-        const lowerCells = cells.map(c => c.toLowerCase());
-        if (lowerCells.includes('odometer') || lowerCells.includes('date')) {
-          headers = lowerCells;
-          if (!currentSection) {
-            currentSection = lowerCells.includes('volume') || lowerCells.includes('liters') ? 'fuel' : 'expense';
-          }
-          continue;
-        }
+            if (totalCost <= 0 && liters <= 0 && odometer <= 0) continue;
 
-        if (!headers.length || !currentSection) continue;
-
-        const getVal = (keys) => {
-          for (const k of keys) {
-            const idx = headers.findIndex(h => h.includes(k));
-            if (idx !== -1 && cells[idx] !== undefined) return cells[idx];
-          }
-          return '';
-        };
-
-        const odometer = parseFloat(getVal(['odometer'])) || 0;
-        const date = normalizeDateString(getVal(['date']));
-        const totalCost = parseFloat(getVal(['total cost', 'total', 'cost', 'amount'])) || 0;
-        const notes = getVal(['notes', 'note', 'remarks']);
-
-        if (currentSection === 'fuel') {
-          const liters = parseFloat(getVal(['volume', 'liters', 'quantity'])) || 0;
-          const ppl = parseFloat(getVal(['fuel price', 'price'])) || (liters > 0 ? totalCost / liters : 0);
-          const fullRaw = getVal(['full', 'tank']).toLowerCase();
-          const isFullTank = !fullRaw || fullRaw === 'yes' || fullRaw === 'true' || fullRaw === '1';
-          const station = getVal(['gas station', 'station', 'fuel type']) || 'Fuel Fill-up';
-
-          if (liters > 0 || totalCost > 0) {
             records.push({
-              id: 'csv-' + Date.now() + '-' + records.length + '-' + Math.random().toString(36).slice(2, 5),
               vehicleId: vehicle.id,
               category: 'fuel',
               date,
@@ -1536,48 +1740,47 @@
               pricePerLiter: ppl,
               totalCost,
               isFullTank,
-              title: station,
+              title: rawTitle || 'Fuel Fill-up',
+              notes
+            });
+          } else {
+            if (totalCost <= 0 && !rawTitle && odometer <= 0) continue;
+            const defaultTitle = m.targetCategory === 'service' ? 'Service / PMS' : 'Vehicle Expense';
+            records.push({
+              vehicleId: vehicle.id,
+              category: m.targetCategory,
+              date,
+              odometer,
+              totalCost,
+              title: rawTitle || defaultTitle,
+              vendor: getVal(m.vendorCol).trim(),
               notes
             });
           }
-        } else if (currentSection === 'service') {
-          const title = getVal(['type of service', 'service', 'title', 'type']) || 'Service / PMS';
-          const vendor = getVal(['place', 'shop', 'vendor', 'location']);
-          records.push({
-            id: 'csv-' + Date.now() + '-' + records.length + '-' + Math.random().toString(36).slice(2, 5),
-            vehicleId: vehicle.id,
-            category: 'service',
-            date,
-            odometer,
-            totalCost,
-            title,
-            vendor,
-            notes
-          });
-        } else if (currentSection === 'expense') {
-          const title = getVal(['type of expense', 'expense', 'title', 'category']) || 'Vehicle Expense';
-          const vendor = getVal(['place', 'vendor', 'location']);
-          records.push({
-            id: 'csv-' + Date.now() + '-' + records.length + '-' + Math.random().toString(36).slice(2, 5),
-            vehicleId: vehicle.id,
-            category: 'expense',
-            date,
-            odometer,
-            totalCost,
-            title,
-            vendor,
-            notes
-          });
         }
       }
 
-      return records;
+      parsedCsvRecords = records;
+      document.getElementById('csv-summary-text').textContent = `${records.length} entries ready to import`;
+      document.getElementById('csv-confirm-btn').disabled = records.length === 0;
+
+      const previewList = document.getElementById('csv-preview-list');
+      previewList.innerHTML = records.slice(0, 25).map(r => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+          <div class="truncate">
+            <span class="uppercase text-[10px] font-bold text-emerald-400 mr-1.5">${escapeHtml(r.category)}</span>
+            <span class="text-slate-200 font-medium">${escapeHtml(r.title)}</span>
+            <span class="text-slate-500 ml-1.5">${escapeHtml(r.date)} • ${formatNumber(r.odometer)} km</span>
+          </div>
+          <span class="font-bold text-white shrink-0">${formatCurrency(r.totalCost)}</span>
+        </div>
+      `).join('');
     }
 
     function confirmCsvImport() {
       if (!parsedCsvRecords.length) return;
-      const skipDupes = document.getElementById('csv-skip-duplicates').checked;
       const vehicle = getActiveVehicle();
+      const skipDupes = document.getElementById('csv-skip-duplicates').checked;
       let addedCount = 0;
 
       for (const rec of parsedCsvRecords) {
@@ -1586,8 +1789,8 @@
             existing.vehicleId === vehicle.id &&
             existing.category === rec.category &&
             existing.date === rec.date &&
-            Math.abs((existing.odometer || 0) - (rec.odometer || 0)) < 1 &&
-            Math.abs((existing.totalCost || 0) - (rec.totalCost || 0)) < 0.05
+            Math.abs((Number(existing.odometer) || 0) - rec.odometer) < 1 &&
+            Math.abs((Number(existing.totalCost) || 0) - rec.totalCost) < 0.05
           );
           if (exists) continue;
         }
@@ -1595,8 +1798,10 @@
         if (rec.category === 'service') ensureOptionExists('service', rec.title);
         if (rec.category === 'expense') ensureOptionExists('expense', rec.title);
 
-        appState.logs.push(rec);
-        if (rec.odometer > (vehicle.odometer || 0)) vehicle.odometer = rec.odometer;
+        appState.logs.push({
+          ...rec,
+          id: 'csv-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)
+        });
         addedCount++;
       }
 
@@ -1607,31 +1812,32 @@
     }
 
     // =========================================================================
-    // 7. GOOGLE DRIVE APPDATA CROSS-DEVICE SYNC
+    // 7. GOOGLE DRIVE CLOUD SYNC (OPTIONAL)
     // =========================================================================
-    const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
-    const GDRIVE_FILE_NAME = 'odotrack-sync.json';
-
     function updateSyncUiStatus() {
       const badge = document.getElementById('gdrive-sync-badge');
       const actions = document.getElementById('gdrive-sync-actions');
       const lastSyncedEl = document.getElementById('gdrive-last-synced');
       const headerDot = document.getElementById('header-sync-dot');
 
+      if (!badge || !actions) return;
+
       if (gdriveAccessToken) {
         badge.textContent = 'Connected';
-        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
         actions.classList.remove('hidden');
-        headerDot.classList.remove('hidden');
+        if (headerDot) headerDot.classList.remove('hidden');
       } else {
         badge.textContent = appState.googleDrive?.clientId ? 'Ready to Connect' : 'Not Connected';
         badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
         actions.classList.add('hidden');
-        headerDot.classList.add('hidden');
+        if (headerDot) headerDot.classList.add('hidden');
       }
 
-      if (appState.googleDrive?.lastSynced) {
-        lastSyncedEl.textContent = 'Last synced: ' + new Date(appState.googleDrive.lastSynced).toLocaleString();
+      if (lastSyncedEl) {
+        lastSyncedEl.textContent = appState.googleDrive?.lastSynced
+          ? `Last synced: ${new Date(appState.googleDrive.lastSynced).toLocaleString()}`
+          : 'Last synced: --';
       }
     }
 
@@ -1644,19 +1850,20 @@
       appState.googleDrive.clientId = clientId;
       saveState(true);
 
-      if (!window.google?.accounts?.oauth2) {
-        showToast('Google Identity script still loading. Try again in a second.', 'info');
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        showToast('Google Identity script still loading. Try again in a moment.', 'error');
         return;
       }
 
       gdriveTokenClient = google.accounts.oauth2.initTokenClient({
         client_id: clientId,
-        scope: GDRIVE_SCOPE,
+        scope: 'https://www.googleapis.com/auth/drive.appdata',
         callback: async (tokenResponse) => {
-          if (tokenResponse?.access_token) {
+          if (tokenResponse && tokenResponse.access_token) {
             gdriveAccessToken = tokenResponse.access_token;
             updateSyncUiStatus();
-            await smartInitialGoogleDriveSync();
+            showToast('Connected to Google Drive!', 'success');
+            await syncInitialGoogleDriveState();
           }
         }
       });
@@ -1664,100 +1871,117 @@
       gdriveTokenClient.requestAccessToken({ prompt: 'consent' });
     }
 
-    async function findGoogleDriveSyncFileId() {
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='${GDRIVE_FILE_NAME}' and trashed=false&fields=files(id,name,modifiedTime)`, {
-        headers: { Authorization: `Bearer ${gdriveAccessToken}` }
-      });
+    async function findGoogleDriveSyncFile() {
+      const res = await fetch(
+        "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='odotrack-sync.json' and trashed=false&fields=files(id,name,modifiedTime)",
+        { headers: { Authorization: `Bearer ${gdriveAccessToken}` } }
+      );
+      if (!res.ok) throw new Error('Drive search failed');
       const data = await res.json();
-      return data.files?.[0]?.id || null;
+      return data.files?.[0] || null;
     }
 
-    async function smartInitialGoogleDriveSync() {
+    async function syncInitialGoogleDriveState() {
       try {
-        const fileId = await findGoogleDriveSyncFileId();
-        const isOnlyDefaultDemo = appState.logs.every(l => String(l.id).startsWith('demo-'));
-
-        if (fileId && isOnlyDefaultDemo) {
-          await manualPullGoogleDrive();
+        const remoteFile = await findGoogleDriveSyncFile();
+        const isOnlyDemo = appState.logs.every(l => String(l.id).startsWith('demo-'));
+        if (remoteFile && isOnlyDemo) {
+          await pullStateFromGoogleDrive(remoteFile.id);
         } else {
           await pushStateToGoogleDrive(false);
         }
       } catch (err) {
-        showToast('Google Drive sync failed. Check Client ID & origins.', 'error');
+        console.error(err);
+        showToast('Google Drive sync check failed.', 'error');
       }
     }
 
     async function pushStateToGoogleDrive(silent = false) {
       if (!gdriveAccessToken) return;
       try {
-        const fileId = await findGoogleDriveSyncFileId();
-        const payload = JSON.stringify(appState);
-        const metadata = { name: GDRIVE_FILE_NAME, parents: fileId ? undefined : ['appDataFolder'] };
+        const existing = await findGoogleDriveSyncFile();
+        const metadata = {
+          name: 'odotrack-sync.json',
+          mimeType: 'application/json',
+          ...(existing ? {} : { parents: ['appDataFolder'] })
+        };
 
-        const form = new FormData();
-        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-        form.append('file', new Blob([payload], { type: 'application/json' }));
+        const boundary = '-------odotrack_boundary_' + Date.now();
+        const body =
+          `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
+          `${JSON.stringify(metadata)}\r\n` +
+          `--${boundary}\r\nContent-Type: application/json\r\n\r\n` +
+          `${JSON.stringify(appState)}\r\n` +
+          `--${boundary}--`;
 
-        const url = fileId
-          ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`
+        const url = existing
+          ? `https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=multipart`
           : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
 
         const res = await fetch(url, {
-          method: fileId ? 'PATCH' : 'POST',
-          headers: { Authorization: `Bearer ${gdriveAccessToken}` },
-          body: form
+          method: existing ? 'PATCH' : 'POST',
+          headers: {
+            Authorization: `Bearer ${gdriveAccessToken}`,
+            'Content-Type': `multipart/related; boundary=${boundary}`
+          },
+          body
         });
 
-        if (!res.ok) throw new Error('Upload failed');
+        if (!res.ok) throw new Error('Drive upload failed');
         appState.googleDrive.lastSynced = new Date().toISOString();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         updateSyncUiStatus();
-        if (!silent) showToast('Synced to Google Drive!', 'success');
+        if (!silent) showToast('Pushed data to Google Drive!', 'success');
       } catch (err) {
-        if (!silent) showToast('Could not push to Google Drive.', 'error');
+        console.error(err);
+        if (!silent) showToast('Failed to push to Google Drive.', 'error');
       }
     }
 
-    async function manualPushGoogleDrive() {
-      await pushStateToGoogleDrive(false);
-    }
-
-    async function manualPullGoogleDrive() {
+    async function pullStateFromGoogleDrive(fileId = null) {
       if (!gdriveAccessToken) return;
       try {
-        const fileId = await findGoogleDriveSyncFileId();
-        if (!fileId) {
-          showToast('No cloud backup found yet. Pushing current data...', 'info');
-          await pushStateToGoogleDrive(false);
+        const targetId = fileId || (await findGoogleDriveSyncFile())?.id;
+        if (!targetId) {
+          showToast('No cloud backup found in Google Drive yet.', 'info');
           return;
         }
-
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${targetId}?alt=media`, {
           headers: { Authorization: `Bearer ${gdriveAccessToken}` }
         });
-        const cloudData = await res.json();
-
-        if (Array.isArray(cloudData.vehicles) && Array.isArray(cloudData.logs)) {
-          const savedClientId = appState.googleDrive.clientId;
+        if (!res.ok) throw new Error('Drive download failed');
+        const remoteData = await res.json();
+        if (Array.isArray(remoteData.vehicles) && Array.isArray(remoteData.logs)) {
+          const savedClientId = appState.googleDrive?.clientId || '';
           appState = {
-            ...cloudData,
+            ...loadState(),
+            ...remoteData,
             googleDrive: {
               clientId: savedClientId,
               lastSynced: new Date().toISOString()
             }
           };
           saveState(true);
-          renderAll();
           renderGarageList();
-          showToast('Pulled latest logs from Google Drive!', 'success');
+          renderAll();
+          showToast('Synced latest logs from Google Drive!', 'success');
         }
       } catch (err) {
+        console.error(err);
         showToast('Failed to pull from Google Drive.', 'error');
       }
     }
 
+    function manualPushGoogleDrive() {
+      pushStateToGoogleDrive(false);
+    }
+
+    function manualPullGoogleDrive() {
+      pullStateFromGoogleDrive();
+    }
+
     // =========================================================================
-    // 8. UTILITIES, PWA MANIFEST & SERVICE WORKER
+    // 8. UTILITIES, PWA MANIFEST & SERVICE WORKER REGISTRATION
     // =========================================================================
     function escapeHtml(str) {
       return String(str ?? '')
@@ -1774,27 +1998,30 @@
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
-      const colors = {
+      const el = document.createElement('div');
+      const styles = {
         success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
         error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
         info: 'bg-slate-900/95 border-slate-700 text-slate-200'
       };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
-        el.classList.add('opacity-0', 'translate-y-1');
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
         setTimeout(() => el.remove(), 300);
-      }, 3200);
+      }, 3000);
     }
 
     function initPwaManifestAndIcons() {
       try {
         const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 2C12 2 2 12 2 50s10 48 48 48 48-10 48-48S88 2 50 2z" fill="#15a474"/><path d="M22 69A32 32 0 1 1 78 69" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><circle cx="50" cy="57" r="5" fill="#ffffff"/><line x1="50" y1="57" x2="65" y2="42" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><rect x="33" y="69" width="34" height="13" rx="6.5" fill="none" stroke="#ffffff" stroke-width="5.5"/></svg>`;
+        const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+
         const img = new Image();
         img.onload = () => {
-          const makePng = (size) => {
+          const renderPng = (size) => {
             const canvas = document.createElement('canvas');
             canvas.width = size;
             canvas.height = size;
@@ -1802,49 +2029,49 @@
             ctx.drawImage(img, 0, 0, size, size);
             return canvas.toDataURL('image/png');
           };
-          const icon180 = makePng(180);
-          const icon192 = makePng(192);
-          const icon512 = makePng(512);
 
-          document.getElementById('apple-touch-icon').href = icon180;
+          const icon180 = renderPng(180);
+          const icon192 = renderPng(192);
+          const icon512 = renderPng(512);
 
-          const manifest = {
-            name: 'OdoTrack — Vehicle Fuel & Service Tracker',
+          const appleLink = document.getElementById('apple-touch-icon');
+          if (appleLink) appleLink.href = icon180;
+
+          const manifestObj = {
+            name: 'OdoTrack — Vehicle Fuel & Expense Tracker',
             short_name: 'OdoTrack',
-            description: 'Track vehicle fuel economy, service maintenance, and expenses offline.',
-            start_url: './index.html',
+            start_url: './',
             display: 'standalone',
             orientation: 'portrait',
-            background_color: '#080c16',
             theme_color: '#0f172a',
+            background_color: '#080c16',
             icons: [
               { src: icon192, sizes: '192x192', type: 'image/png' },
-              { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+              { src: icon512, sizes: '512x512', type: 'image/png' }
             ]
           };
 
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          document.getElementById('app-manifest').href = URL.createObjectURL(blob);
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestLink = document.getElementById('app-manifest');
+          if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
         };
-        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
-      } catch (e) {
-        console.warn('Manifest setup skipped:', e);
+        img.src = svgUrl;
+      } catch (err) {
+        console.warn('PWA icon/manifest init skipped:', err);
       }
     }
 
-    function registerServiceWorker() {
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch((err) => {
           console.warn('Service worker registration skipped:', err);
         });
-      }
+      });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      initPwaManifestAndIcons();
-      registerServiceWorker();
-      renderAll();
-    });
+    // Boot App
+    initPwaManifestAndIcons();
+    renderAll();
   </script>
 </body>
 </html>
