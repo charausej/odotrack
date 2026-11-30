@@ -122,6 +122,35 @@
     </div>
   </header>
 
+  <!-- MOBILE PWA INSTALL BANNER (Shown when installable or on mobile Safari/Chrome) -->
+  <div id="pwa-install-banner" class="hidden shrink-0 bg-gradient-to-r from-emerald-950/90 via-slate-900 to-slate-900 border-b border-emerald-500/30 px-3 sm:px-6 py-2.5">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-white truncate">Install OdoTrack on your Phone</p>
+          <p id="pwa-install-subtitle" class="text-[11px] text-emerald-300/90 truncate">Add to your Home Screen for full-screen & offline access</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="pwa-install-action-btn" onclick="triggerPwaInstall()"
+          class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow">
+          Install
+        </button>
+        <button type="button" onclick="dismissPwaBanner()" aria-label="Dismiss install banner"
+          class="p-1 text-slate-400 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MAIN APP WORKSPACE -->
   <main class="flex-1 min-h-0 max-w-5xl w-full mx-auto px-3 sm:px-6 pt-3 sm:pt-5 flex flex-col gap-3 sm:gap-5">
 
@@ -138,7 +167,7 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 id="banner-vehicle-name" class="text-base sm:text-xl font-bold text-white truncate">Suzuki Jimny</h1>
+              <h1 id="banner-vehicle-name" class="text-base sm:text-xl font-bold text-white truncate">My Vehicle</h1>
               <span id="banner-vehicle-plate" class="text-[11px] sm:text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">ABC 1000</span>
             </div>
             <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-400 mt-0.5 flex-wrap">
@@ -389,7 +418,7 @@
           </div>
           <div>
             <label for="service-vendor" class="block text-xs font-semibold text-slate-300 mb-1.5">Shop / Casa / Mechanic</label>
-            <input type="text" id="service-vendor" placeholder="e.g. Suzuki Auto Cebu North / Rapide"
+            <input type="text" id="service-vendor" placeholder="e.g. Authorized Service Center / Auto Shop"
               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
           </div>
         </div>
@@ -466,7 +495,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">Vehicle Name / Model</label>
-                <input type="text" id="veh-name" required placeholder="e.g. Suzuki Jimny"
+                <input type="text" id="veh-name" required placeholder="e.g. My Vehicle"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Plate Number</label>
+                <input type="text" id="veh-plate" required placeholder="e.g. ABC 1000"
                   class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
               </div>
               <div>
@@ -541,7 +575,16 @@
 
         <!-- Backup, CSV Import & Reset -->
         <div class="pt-3 border-t border-slate-800 space-y-2.5">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Data Management & Backup</h4>
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Data Management & Mobile App</h4>
+            <button type="button" id="settings-install-pwa-btn" onclick="closeSettingsModal(); triggerPwaInstall(true);"
+              class="text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Install Mobile App</span>
+            </button>
+          </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button type="button" onclick="closeSettingsModal(); openCsvModal();"
               class="px-3 py-2.5 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-emerald-400 transition">
@@ -562,6 +605,47 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: iOS / Manual PWA Install Instructions Modal -->
+  <div id="ios-install-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-800 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-7 h-7 rounded-lg shrink-0" viewBox="0 0 100 100">
+            <path d="M50 2C12 2 2 12 2 50s10 48 48 48 48-10 48-48S88 2 50 2z" fill="#15a474"/>
+            <path d="M22 69A32 32 0 1 1 78 69" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+            <circle cx="50" cy="57" r="5" fill="#ffffff"/>
+            <line x1="50" y1="57" x2="65" y2="42" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+            <rect x="33" y="69" width="34" height="13" rx="6.5" fill="none" stroke="#ffffff" stroke-width="5.5"/>
+          </svg>
+          <h3 class="text-base font-bold text-white">Install OdoTrack on Phone</h3>
+        </div>
+        <button type="button" onclick="document.getElementById('ios-install-modal').classList.add('hidden')"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="pwa-manual-steps" class="space-y-2.5 text-xs text-slate-300 bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+        <p class="font-semibold text-white">iPhone / iPad (Safari):</p>
+        <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+          <li>Tap the <strong class="text-emerald-400">Share</strong> icon (square with upward arrow) in Safari's toolbar.</li>
+          <li>Scroll down and tap <strong class="text-emerald-400">Add to Home Screen</strong>.</li>
+          <li>Tap <strong class="text-white">Add</strong> in the top-right corner.</li>
+        </ol>
+        <p class="font-semibold text-white pt-2 border-t border-slate-800">Android (Chrome / Edge / Brave):</p>
+        <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+          <li>Tap the <strong class="text-emerald-400">⋮ Menu</strong> button in your browser's top-right corner.</li>
+          <li>Tap <strong class="text-emerald-400">Install app</strong> or <strong class="text-emerald-400">Add to Home screen</strong>.</li>
+        </ol>
+      </div>
+      <button type="button" onclick="document.getElementById('ios-install-modal').classList.add('hidden')"
+        class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+        Got It
+      </button>
     </div>
   </div>
 
@@ -700,7 +784,7 @@
     ];
 
     const DEFAULT_STATE = {
-      activeVehicleId: 'veh-jimny-1',
+      activeVehicleId: 'veh-default-1',
       serviceTypes: [...DEFAULT_SERVICE_TYPES],
       expenseTypes: [...DEFAULT_EXPENSE_TYPES],
       googleDrive: {
@@ -709,8 +793,8 @@
       },
       vehicles: [
         {
-          id: 'veh-jimny-1',
-          name: 'Suzuki Jimny',
+          id: 'veh-default-1',
+          name: 'My Vehicle',
           plate: 'ABC 1000',
           fuelType: 'Gasoline (Unleaded 91/95)',
           odometer: 13080
@@ -719,7 +803,7 @@
       logs: [
         {
           id: 'demo-1',
-          vehicleId: 'veh-jimny-1',
+          vehicleId: 'veh-default-1',
           category: 'fuel',
           date: '2026-11-28',
           odometer: 13080,
@@ -732,18 +816,18 @@
         },
         {
           id: 'demo-2',
-          vehicleId: 'veh-jimny-1',
+          vehicleId: 'veh-default-1',
           category: 'service',
           date: '2026-11-15',
           odometer: 12723,
           totalCost: 4850.00,
           title: 'Change Oil & Filter (PMS)',
-          vendor: 'Suzuki Auto Cebu North',
+          vendor: 'Authorized Service Center',
           notes: '10,000 km PMS synthetic oil & filter'
         },
         {
           id: 'demo-3',
-          vehicleId: 'veh-jimny-1',
+          vehicleId: 'veh-default-1',
           category: 'fuel',
           date: '2026-11-10',
           odometer: 12723,
@@ -756,13 +840,13 @@
         },
         {
           id: 'demo-4',
-          vehicleId: 'veh-jimny-1',
+          vehicleId: 'veh-default-1',
           category: 'expense',
           date: '2026-11-02',
           odometer: 12410,
           totalCost: 500.00,
           title: 'RFID / Tollway Load',
-          vendor: 'CCLEX RFID',
+          vendor: 'Expressway RFID',
           notes: 'Auto-reload'
         }
       ]
@@ -774,7 +858,7 @@
     let parsedCsvRecords = [];
     let gdriveAccessToken = null;
     let gdriveTokenClient = null;
-
+    let deferredInstallPrompt = null;
     // =========================================================================
     // 2. CORE STATE MANAGEMENT & ANALYTICS
     // =========================================================================
@@ -2019,6 +2103,32 @@
         const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 2C12 2 2 12 2 50s10 48 48 48 48-10 48-48S88 2 50 2z" fill="#15a474"/><path d="M22 69A32 32 0 1 1 78 69" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><circle cx="50" cy="57" r="5" fill="#ffffff"/><line x1="50" y1="57" x2="65" y2="42" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><rect x="33" y="69" width="34" height="13" rx="6.5" fill="none" stroke="#ffffff" stroke-width="5.5"/></svg>`;
         const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
 
+        // Set immediate data-URI manifest so mobile browsers recognize installability right away
+        const baseStartUrl = window.location.href.split('#')[0].split('?')[0];
+        const buildManifestDataUri = (iconsArr) => {
+          const manifestObj = {
+            id: baseStartUrl,
+            name: 'OdoTrack — Vehicle Fuel & Expense Tracker',
+            short_name: 'OdoTrack',
+            description: 'Track fuel economy (km/L), maintenance, and vehicle expenses offline.',
+            start_url: baseStartUrl,
+            scope: baseStartUrl.substring(0, baseStartUrl.lastIndexOf('/') + 1),
+            display: 'standalone',
+            orientation: 'portrait',
+            theme_color: '#0f172a',
+            background_color: '#080c16',
+            icons: iconsArr
+          };
+          return 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        };
+
+        const manifestLink = document.getElementById('app-manifest');
+        if (manifestLink) {
+          manifestLink.href = buildManifestDataUri([
+            { src: svgUrl, sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]);
+        }
+
         const img = new Image();
         img.onload = () => {
           const renderPng = (size) => {
@@ -2037,33 +2147,91 @@
           const appleLink = document.getElementById('apple-touch-icon');
           if (appleLink) appleLink.href = icon180;
 
-          const manifestObj = {
-            name: 'OdoTrack — Vehicle Fuel & Expense Tracker',
-            short_name: 'OdoTrack',
-            start_url: './',
-            display: 'standalone',
-            orientation: 'portrait',
-            theme_color: '#0f172a',
-            background_color: '#080c16',
-            icons: [
-              { src: icon192, sizes: '192x192', type: 'image/png' },
-              { src: icon512, sizes: '512x512', type: 'image/png' }
-            ]
-          };
-
-          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-          const manifestLink = document.getElementById('app-manifest');
-          if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+          if (manifestLink) {
+            manifestLink.href = buildManifestDataUri([
+              { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]);
+          }
         };
         img.src = svgUrl;
+
+        setupMobileInstallPrompt();
       } catch (err) {
         console.warn('PWA icon/manifest init skipped:', err);
       }
     }
 
+    function isStandalonePwa() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function setupMobileInstallPrompt() {
+      if (isStandalonePwa()) return;
+
+      const banner = document.getElementById('pwa-install-banner');
+      const subtitle = document.getElementById('pwa-install-subtitle');
+      const actionBtn = document.getElementById('pwa-install-action-btn');
+      const dismissed = sessionStorage.getItem('odotrack_pwa_banner_dismissed') === '1';
+
+      // Android / Chromium native beforeinstallprompt event
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!dismissed && banner) {
+          subtitle.textContent = 'Install directly as a native home-screen app';
+          actionBtn.textContent = 'Install App';
+          banner.classList.remove('hidden');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (banner) banner.classList.add('hidden');
+        showToast('OdoTrack installed on your device!', 'success');
+      });
+
+      // Show helpful install banner on mobile devices (iOS Safari or mobile browsers)
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile && !dismissed && banner) {
+        const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        subtitle.textContent = isIos
+          ? 'Tap Share → Add to Home Screen for full-screen app mode'
+          : 'Add to your Home Screen for full-screen & offline access';
+        actionBtn.textContent = isIos ? 'How to Install' : 'Install';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    async function triggerPwaInstall(fromSettings = false) {
+      if (isStandalonePwa()) {
+        showToast('OdoTrack is already running as an installed app!', 'info');
+        return;
+      }
+
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          dismissPwaBanner();
+        }
+        return;
+      }
+
+      // Fallback for iOS Safari or browsers where native prompt isn't triggered automatically
+      document.getElementById('ios-install-modal').classList.remove('hidden');
+    }
+
+    function dismissPwaBanner() {
+      const banner = document.getElementById('pwa-install-banner');
+      if (banner) banner.classList.add('hidden');
+      sessionStorage.setItem('odotrack_pwa_banner_dismissed', '1');
+    }
+
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
           console.warn('Service worker registration skipped:', err);
         });
       });

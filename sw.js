@@ -1,4 +1,4 @@
-const CACHE_NAME = 'odotrack-cache-v1';
+const CACHE_NAME = 'odotrack-cache-v2';
 
 // Core local & external assets to pre-cache for instant offline startup
 const PRECACHE_ASSETS = [
@@ -35,10 +35,15 @@ self.addEventListener('activate', (event) => {
 });
 
 // Fetch: Network-first for HTML pages (ensures updates apply when online),
-// Stale-while-revalidate / Cache-first fallback for scripts, fonts, and static assets
+// Cache-first with background refresh for scripts, fonts, and static assets
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
+
+  // Bypass service worker for Google OAuth / Drive API calls
+  if (request.url.includes('googleapis.com') || request.url.includes('accounts.google.com')) {
+    return;
+  }
 
   const isNavigation =
     request.mode === 'navigate' ||
@@ -59,7 +64,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first with background refresh for CDN scripts, stylesheets, and Google Fonts
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
       const fetchPromise = fetch(request)
