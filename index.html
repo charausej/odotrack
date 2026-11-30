@@ -559,6 +559,58 @@
       </div>
 
       <div class="p-5 space-y-6">
+        <!-- Cloud Sync Section (Google Drive) -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Google Drive Cloud Sync</h4>
+                <span id="gdrive-status-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Not Connected</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Syncs <code class="text-slate-300">odotrack-sync.json</code> to your private Google Drive App Folder across PC and phone.</p>
+            </div>
+          </div>
+
+          <!-- Google OAuth Client ID Setup -->
+          <div class="space-y-1.5">
+            <label for="gdrive-client-id" class="block text-[11px] font-medium text-slate-400">
+              Google OAuth Client ID <span class="text-slate-500">(Free via Google Cloud Console)</span>
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="gdrive-client-id" placeholder="123456789-abc...apps.googleusercontent.com"
+                class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500" />
+              <button type="button" id="btn-gdrive-connect" onclick="connectGoogleDrive()"
+                class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition shrink-0 flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm1.72 0l6.56 11.5h6.86L16.29 3.5H9.43zm6.14 12.5H2.43l-1.28 2.25L4.58 21h14.84l3.43-5H15.57z"/>
+                </svg>
+                <span>Connect & Sync</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Connected Sync Controls -->
+          <div id="gdrive-connected-controls" class="hidden pt-1 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="text-[11px] text-slate-400">
+              Last synced: <span id="gdrive-last-synced" class="text-slate-200 font-medium">Never</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="syncGoogleDriveNow('pull')"
+                class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 text-xs font-semibold transition">
+                Pull from Drive
+              </button>
+              <button type="button" onclick="syncGoogleDriveNow('push')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">
+                Push to Drive
+              </button>
+              <button type="button" onclick="disconnectGoogleDrive()"
+                class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-rose-400 text-xs font-medium transition">
+                Disconnect
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- Data Import & Backup Section -->
         <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div>
@@ -1153,6 +1205,10 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        // Auto-push to Google Drive in the background if connected
+        if (gdriveSyncState.accessToken && gdriveSyncState.autoSync) {
+          scheduleGoogleDrivePush();
+        }
       } catch (e) {
         console.warn('Failed to save state:', e);
       }
@@ -2456,6 +2512,243 @@
         });
       });
     }
+
+    // ==========================================
+    // GOOGLE DRIVE APP-DATA CLOUD SYNC
+    // ==========================================
+    const GDRIVE_CONFIG_KEY = 'odotrack_gdrive_config_v1';
+    const GDRIVE_SYNC_FILENAME = 'odotrack-sync.json';
+    const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+
+    let gdriveSyncState = {
+      clientId: '',
+      accessToken: '',
+      tokenExpiresAt: 0,
+      lastSyncedAt: '',
+      autoSync: true,
+      pushTimer: null
+    };
+
+    try {
+      const savedGdrive = JSON.parse(localStorage.getItem(GDRIVE_CONFIG_KEY) || '{}');
+      if (savedGdrive.clientId) gdriveSyncState.clientId = savedGdrive.clientId;
+      if (savedGdrive.lastSyncedAt) gdriveSyncState.lastSyncedAt = savedGdrive.lastSyncedAt;
+    } catch (_) {}
+
+    function saveGdriveConfig() {
+      localStorage.setItem(GDRIVE_CONFIG_KEY, JSON.stringify({
+        clientId: gdriveSyncState.clientId,
+        lastSyncedAt: gdriveSyncState.lastSyncedAt
+      }));
+    }
+
+    function updateGdriveUi() {
+      const inputEl = document.getElementById('gdrive-client-id');
+      const badgeEl = document.getElementById('gdrive-status-badge');
+      const controlsEl = document.getElementById('gdrive-connected-controls');
+      const lastSyncedEl = document.getElementById('gdrive-last-synced');
+      const btnConnect = document.getElementById('btn-gdrive-connect');
+
+      if (!inputEl) return;
+      if (gdriveSyncState.clientId && !inputEl.value) {
+        inputEl.value = gdriveSyncState.clientId;
+      }
+
+      const isConnected = Boolean(gdriveSyncState.accessToken && Date.now() < gdriveSyncState.tokenExpiresAt);
+      if (isConnected) {
+        badgeEl.textContent = 'Connected';
+        badgeEl.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        controlsEl.classList.remove('hidden');
+        btnConnect.querySelector('span').textContent = 'Sync Now';
+      } else {
+        badgeEl.textContent = gdriveSyncState.clientId ? 'Session Expired / Ready' : 'Not Connected';
+        badgeEl.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+        controlsEl.classList.add('hidden');
+        btnConnect.querySelector('span').textContent = 'Connect & Sync';
+      }
+
+      if (lastSyncedEl) {
+        lastSyncedEl.textContent = gdriveSyncState.lastSyncedAt || 'Never';
+      }
+    }
+
+    function ensureGoogleIdentityScript() {
+      return new Promise((resolve, reject) => {
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+          resolve();
+          return;
+        }
+        const existing = document.getElementById('gis-client-script');
+        if (existing) {
+          existing.addEventListener('load', resolve);
+          existing.addEventListener('error', reject);
+          return;
+        }
+        const script = document.createElement('script');
+        script.id = 'gis-client-script';
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Could not load Google Identity Services (offline?).'));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function connectGoogleDrive() {
+      const clientIdInput = document.getElementById('gdrive-client-id').value.trim();
+      if (!clientIdInput) {
+        showToast('Paste your Google OAuth Client ID first.', 'error');
+        return;
+      }
+
+      gdriveSyncState.clientId = clientIdInput;
+      saveGdriveConfig();
+
+      if (gdriveSyncState.accessToken && Date.now() < gdriveSyncState.tokenExpiresAt) {
+        await syncGoogleDriveNow('smart');
+        return;
+      }
+
+      try {
+        await ensureGoogleIdentityScript();
+        const tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientIdInput,
+          scope: GDRIVE_SCOPE,
+          callback: async (tokenResponse) => {
+            if (tokenResponse.error) {
+              showToast(`Google Auth failed: ${tokenResponse.error}`, 'error');
+              return;
+            }
+            gdriveSyncState.accessToken = tokenResponse.access_token;
+            gdriveSyncState.tokenExpiresAt = Date.now() + ((Number(tokenResponse.expires_in) || 3500) * 1000);
+            updateGdriveUi();
+            await syncGoogleDriveNow('smart');
+          }
+        });
+        tokenClient.requestAccessToken({ prompt: '' });
+      } catch (err) {
+        showToast(err.message || 'Failed to initialize Google Drive sync.', 'error');
+      }
+    }
+
+    function disconnectGoogleDrive() {
+      if (gdriveSyncState.accessToken && window.google?.accounts?.oauth2) {
+        google.accounts.oauth2.revoke(gdriveSyncState.accessToken, () => {});
+      }
+      gdriveSyncState.accessToken = '';
+      gdriveSyncState.tokenExpiresAt = 0;
+      updateGdriveUi();
+      showToast('Disconnected from Google Drive.');
+    }
+
+    function scheduleGoogleDrivePush() {
+      clearTimeout(gdriveSyncState.pushTimer);
+      gdriveSyncState.pushTimer = setTimeout(() => {
+        syncGoogleDriveNow('push', true);
+      }, 1500);
+    }
+
+    async function findDriveSyncFileId(token) {
+      const query = encodeURIComponent(`name='${GDRIVE_SYNC_FILENAME}' and 'appDataFolder' in parents and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${query}&fields=files(id,name,modifiedTime)`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Unable to query Google Drive app folder.');
+      const data = await res.json();
+      return data.files && data.files.length > 0 ? data.files[0] : null;
+    }
+
+    async function uploadDriveSyncFile(token, existingFileId) {
+      const payload = JSON.stringify({
+        ...appState,
+        _syncedAt: new Date().toISOString()
+      });
+
+      const metadata = existingFileId
+        ? { name: GDRIVE_SYNC_FILENAME }
+        : { name: GDRIVE_SYNC_FILENAME, parents: ['appDataFolder'] };
+
+      const boundary = 'odotrack_sync_boundary_' + Date.now();
+      const body =
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n` +
+        `--${boundary}--`;
+
+      const url = existingFileId
+        ? `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart`
+        : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+      const res = await fetch(url, {
+        method: existingFileId ? 'PATCH' : 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': `multipart/related; boundary=${boundary}`
+        },
+        body
+      });
+      if (!res.ok) throw new Error('Failed to upload sync file to Google Drive.');
+    }
+
+    async function syncGoogleDriveNow(mode = 'smart', silent = false) {
+      const token = gdriveSyncState.accessToken;
+      if (!token || Date.now() >= gdriveSyncState.tokenExpiresAt) {
+        if (!silent) showToast('Session expired. Click Connect & Sync again.', 'error');
+        updateGdriveUi();
+        return;
+      }
+
+      try {
+        const remoteFile = await findDriveSyncFileId(token);
+
+        if (mode === 'pull') {
+          if (!remoteFile) {
+            if (!silent) showToast('No backup found on Google Drive yet.', 'error');
+            return;
+          }
+          const dlRes = await fetch(`https://www.googleapis.com/drive/v3/files/${remoteFile.id}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const remoteState = await dlRes.json();
+          if (remoteState && Array.isArray(remoteState.vehicles) && Array.isArray(remoteState.logs)) {
+            gdriveSyncState.autoSync = false;
+            appState = remoteState;
+            saveState();
+            gdriveSyncState.autoSync = true;
+            renderCategoryOptionLists();
+            renderApp();
+            if (!silent) showToast('Pulled latest OdoTrack data from Google Drive!');
+          }
+        } else if (mode === 'smart' && remoteFile) {
+          // On initial connect, pull remote cloud data if local device still has untouched demo data
+          const isUntouchedDemo = appState.logs.length === DEFAULT_STATE.logs.length &&
+            appState.logs.every((l, i) => l.id === DEFAULT_STATE.logs[i]?.id);
+
+          if (isUntouchedDemo) {
+            await syncGoogleDriveNow('pull', silent);
+            return;
+          }
+          await uploadDriveSyncFile(token, remoteFile.id);
+          if (!silent) showToast('Synced local data to Google Drive!');
+        } else {
+          await uploadDriveSyncFile(token, remoteFile ? remoteFile.id : null);
+          if (!silent) showToast('Uploaded OdoTrack data to Google Drive!');
+        }
+
+        gdriveSyncState.lastSyncedAt = new Date().toLocaleString();
+        saveGdriveConfig();
+        updateGdriveUi();
+      } catch (err) {
+        if (!silent) showToast(err.message || 'Google Drive sync error.', 'error');
+      }
+    }
+
+    // Hook UI refresh when Settings modal opens
+    const _origOpenVehicleModal = openVehicleModal;
+    openVehicleModal = function () {
+      _origOpenVehicleModal();
+      updateGdriveUi();
+    };
   </script>
 </body>
 </html>
