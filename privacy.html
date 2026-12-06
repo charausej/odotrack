@@ -42,6 +42,12 @@
     a:hover {
       text-decoration: underline;
     }
+    code {
+      background: #1e293b;
+      padding: 0.15rem 0.4rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
     .meta {
       color: #94a3b8;
       font-size: 0.85rem;
@@ -60,37 +66,41 @@
     <p class="meta">Effective Date: December 6, 2026</p>
 
     <p>
-      <strong>OdoTrack</strong> is a personal vehicle fuel, maintenance, and expense tracking web application designed with local-first data privacy.
+      <strong>OdoTrack</strong> is a personal and multi-device vehicle fuel, maintenance (PMS), and expense tracking web and Android application designed with local-first storage and optional cloud synchronization.
     </p>
 
-    <h2>1. Local Data Storage</h2>
-    <p>
-      All vehicle profiles, odometer readings, fuel fill-up records, service history, and expense logs you enter are stored locally on your own device using your web browser's <code>localStorage</code>. OdoTrack does not operate any central server or external database that collects or views your logs.
-    </p>
-
-    <h2>2. Optional Google Drive Synchronization</h2>
-    <p>
-      If you choose to connect your Google Account for cross-device synchronization, OdoTrack requests access solely to the restricted <code>https://www.googleapis.com/auth/drive.appdata</code> scope.
-    </p>
+    <h2>1. Information We Collect</h2>
     <ul>
-      <li>This permission allows OdoTrack to create and read only its own hidden backup file (<code>odotrack-sync.json</code>) inside your personal Google Drive AppData folder.</li>
-      <li>OdoTrack cannot view, modify, or delete any of your other Google Drive files or folders.</li>
-      <li>Your Google OAuth session token is stored only in your browser to keep synchronization active and is never transmitted to any third-party server.</li>
+      <li><strong>Offline / Local Mode:</strong> If you use OdoTrack without signing in, no account credentials or personal identifiers are collected. All vehicle profiles, odometer readings, fuel fill-up records, service logs, and expense entries remain strictly on your device.</li>
+      <li><strong>Cloud Account &amp; Sync (Optional):</strong> If you choose to create an account or sign in (via Email/Password or Google Sign-In), we collect your email address and authentication identifier to authenticate your session and link your synced vehicle data to your account.</li>
+      <li><strong>Vehicle &amp; Activity Logs:</strong> When signed in, your vehicle profiles, custom service/expense categories, and log entries are synchronized to our cloud database so you can access them across your devices.</li>
     </ul>
 
-    <h2>3. Data Sharing &amp; Analytics</h2>
+    <h2>2. How Data Is Stored &amp; Protected</h2>
+    <ul>
+      <li><strong>Local Device Storage:</strong> Primary application state is cached locally in your browser's <code>localStorage</code> for fast offline access.</li>
+      <li><strong>Cloud Database &amp; Authentication (Supabase):</strong> Authentication and cross-device cloud sync are powered by Supabase over encrypted HTTPS/TLS connections.</li>
+      <li><strong>Row-Level Security (RLS):</strong> Database access is enforced through strict PostgreSQL Row-Level Security policies ensuring that each signed-in user can only read, insert, update, or delete their own records.</li>
+    </ul>
+
+    <h2>3. Data Sharing &amp; Third-Party Services</h2>
     <p>
-      OdoTrack does not sell, rent, share, or transfer your personal data or vehicle logs to any third parties, advertisers, or analytics providers.
+      OdoTrack does not sell, rent, trade, or share your personal information or vehicle logs with advertisers, data brokers, or third-party analytics trackers. Data is processed solely by our hosting and backend infrastructure providers (GitHub Pages for static app delivery and Supabase for authentication and database storage) strictly to operate the service.
     </p>
 
-    <h2>4. Managing or Deleting Your Data</h2>
+    <h2>4. Data Retention &amp; Account Deletion</h2>
     <p>
-      You maintain full control over your information. You can clear your local logs at any time inside OdoTrack under <strong>Settings &rarr; Clear Vehicle Logs</strong>, disconnect Google Drive sync, or revoke OdoTrack's access from your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account Permissions</a> page.
+      You retain full ownership and control over your data at all times:
     </p>
+    <ul>
+      <li><strong>Clear Local Logs:</strong> You can delete logs for any vehicle directly inside OdoTrack under <strong>Settings &rarr; Clear Vehicle Logs</strong>.</li>
+      <li><strong>Export Your Data:</strong> You can download a complete copy of your records anytime via <strong>Settings &rarr; Export JSON</strong>.</li>
+      <li><strong>Account &amp; Cloud Data Deletion:</strong> To permanently delete your cloud account and all associated database records, submit a deletion request via our repository issue tracker at <a href="https://github.com/charausej/odotrack/issues" target="_blank" rel="noopener noreferrer">github.com/charausej/odotrack/issues</a> or contact the developer using the link below.</li>
+    </ul>
 
     <h2>5. Contact</h2>
     <p>
-      If you have questions about this privacy policy, you may contact the developer via the repository at <a href="https://github.com/charausej/odotrack" target="_blank" rel="noopener noreferrer">github.com/charausej/odotrack</a>.
+      For privacy questions or data deletion requests, please reach out through the official OdoTrack repository at <a href="https://github.com/charausej/odotrack" target="_blank" rel="noopener noreferrer">github.com/charausej/odotrack</a>.
     </p>
 
     <a class="back-link" href="./">&larr; Back to OdoTrack</a>
