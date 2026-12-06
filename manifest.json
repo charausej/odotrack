@@ -1,14 +1,16 @@
 {
-  "id": "./",
-  "name": "OdoTrack — Vehicle Fuel & Expense Tracker",
+  "id": "/odotrack/",
+  "name": "OdoTrack — Vehicle Fuel, Service & Expense Tracker",
   "short_name": "OdoTrack",
-  "description": "Track fuel economy (km/L), maintenance, and vehicle expenses offline.",
+  "description": "Track fuel economy (km/L), preventive maintenance (PMS), and vehicle expenses across multiple vehicles with offline support and cloud sync.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
   "background_color": "#080c16",
+  "theme_color": "#0f172a",
+  "categories": ["auto", "finance", "utilities", "productivity"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "./icon.svg",
@@ -17,10 +19,38 @@
       "purpose": "any"
     },
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./screenshot-mobile.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "OdoTrack mobile dashboard and fuel economy log"
+    },
+    {
+      "src": "./screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "OdoTrack desktop multi-vehicle analytics"
     }
   ]
 }
