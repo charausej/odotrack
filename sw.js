@@ -1,4 +1,4 @@
-const CACHE_NAME = 'odotrack-cache-v3';
+const CACHE_NAME = 'odotrack-cache-v4';
 
 // Core local & external assets to pre-cache for instant offline startup
 const PRECACHE_ASSETS = [
