@@ -1,9 +1,12 @@
-const CACHE_NAME = 'odotrack-v5-supabase';
+const CACHE_NAME = 'odotrack-v6-shared';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './privacy.html'
 ];
 
 self.addEventListener('install', (event) => {
@@ -25,10 +28,8 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Never cache Supabase auth/database API calls
   if (url.hostname.endsWith('.supabase.co')) return;
 
-  // Network-first for HTML navigation so updates arrive immediately
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)

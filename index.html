@@ -2,117 +2,86 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OdoTrack — Vehicle Fuel, Service & Expense Tracker</title>
+  <meta name="description" content="Track fuel economy (km/L), preventive maintenance (PMS), and vehicle expenses across multiple vehicles with offline support and shared family cloud sync." />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="OdoTrack" />
-  <title>OdoTrack — Vehicle Fuel, Service & Expense Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" id="apple-touch-icon" href="./icon-192.png" />
 
-  <!-- Squircle Emerald OdoTrack Favicon -->
-  <link id="app-favicon" rel="icon" type="image/svg+xml" href="./icon.svg" />
-
-  <!-- Static PWA Manifest & Apple Touch Icon -->
-  <link id="app-manifest" rel="manifest" href="./manifest.json" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon.svg" />
-
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
           colors: {
             slate: {
-              850: '#151e32',
-              950: '#080c16',
+              850: '#172033',
+              950: '#080c16'
             }
           }
         }
       }
     };
   </script>
-
-  <!-- Supabase JS v2 SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <style>
-    html, body {
-      max-width: 100%;
-      height: 100%;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    @media screen and (max-width: 640px) {
-      input, select, textarea {
-        font-size: 16px !important;
-      }
-    }
-
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
+    * { -webkit-tap-highlight-color: transparent; }
+    body { background-color: #080c16; color: #f1f5f9; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 h-dvh flex flex-col overflow-hidden">
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-slate-950">
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
 
-  <!-- AUTHENTICATION OVERLAY (Email/Password + Google Login + Offline Option) -->
-  <div id="auth-screen" class="hidden fixed inset-0 z-50 bg-slate-950/98 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 my-auto">
-      <!-- Brand Header -->
-      <div class="flex flex-col items-center text-center">
-        <svg class="w-12 h-12 shadow-lg shadow-emerald-950/60 rounded-2xl mb-3" viewBox="0 0 100 100" aria-hidden="true">
-          <path d="M50 2C12 2 2 12 2 50s10 48 48 48 48-10 48-48S88 2 50 2z" fill="#15a474"/>
-          <path d="M22 69A32 32 0 1 1 78 69" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
-          <circle cx="50" cy="57" r="5" fill="#ffffff"/>
-          <line x1="50" y1="57" x2="65" y2="42" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
-          <rect x="33" y="69" width="34" height="13" rx="6.5" fill="none" stroke="#ffffff" stroke-width="5.5"/>
-        </svg>
-        <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Sign in to OdoTrack</h1>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1">Sync your vehicles, fuel logs & PMS history across PC and mobile</p>
-      </div>
-
-      <!-- Optional One-Time Supabase Project Setup (shown only if keys aren't hardcoded) -->
-      <div id="auth-setup-panel" class="hidden bg-slate-950 border border-amber-500/30 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Connect Supabase Project</span>
-          <span class="text-[11px] text-slate-500">Saved locally</span>
+  <!-- AUTH / CLOUD SYNC GATE SCREEN -->
+  <div id="auth-screen" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-5 my-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <svg class="w-10 h-10 rounded-xl shadow-lg shadow-emerald-500/20 shrink-0" viewBox="0 0 100 100">
+            <path d="M50 2C12 2 2 12 2 50s10 48 48 48 48-10 48-48S88 2 50 2z" fill="#15a474"/>
+            <path d="M22 69A32 32 0 1 1 78 69" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+            <circle cx="50" cy="57" r="5" fill="#ffffff"/>
+            <line x1="50" y1="57" x2="65" y2="42" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+            <rect x="33" y="69" width="34" height="13" rx="6.5" fill="none" stroke="#ffffff" stroke-width="5.5"/>
+          </svg>
+          <div>
+            <h2 class="text-lg font-extrabold text-white tracking-tight">OdoTrack Cloud</h2>
+            <p class="text-xs text-slate-400">Sync vehicles & logs across your devices</p>
+          </div>
         </div>
-        <input type="url" id="auth-setup-url" placeholder="Project URL (https://xyz.supabase.co)"
-          class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
-        <input type="text" id="auth-setup-key" placeholder="Anon Public Key (eyJhbGci...)"
-          class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
-        <button type="button" onclick="saveSupabaseConfigFromAuth()"
-          class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
-          Save Cloud Credentials
+        <button type="button" onclick="closeAuthScreen()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" title="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </button>
       </div>
 
-      <!-- Sign In / Sign Up Mode Tabs -->
+      <!-- Supabase Setup Panel (shown if URL/Key missing or toggled) -->
+      <div id="auth-setup-panel" class="hidden bg-slate-950 border border-amber-500/40 rounded-xl p-3.5 space-y-2.5">
+        <div class="text-xs font-bold text-amber-300">Connect Your Supabase Project</div>
+        <p class="text-[11px] text-slate-400">Paste your Supabase Project URL and Publishable Key once to enable cloud login.</p>
+        <input type="url" id="auth-setup-url" placeholder="https://xxxxx.supabase.co"
+          class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+        <input type="text" id="auth-setup-key" placeholder="sb_publishable_..."
+          class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+        <button type="button" onclick="saveSupabaseConfigFromAuth()"
+          class="w-full py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">
+          Save Supabase Credentials
+        </button>
+      </div>
+
+      <!-- Mode Tabs -->
       <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
         <button type="button" id="auth-tab-signin" onclick="switchAuthMode('signin')"
           class="py-2 rounded-lg text-xs font-bold bg-slate-800 text-white shadow transition">
@@ -124,283 +93,222 @@
         </button>
       </div>
 
-      <!-- Email & Password Form -->
-      <form id="auth-email-form" onsubmit="handleEmailAuth(event)" class="space-y-3.5">
+      <!-- Email / Password Form -->
+      <form onsubmit="handleEmailAuth(event)" class="space-y-3">
         <div>
-          <label for="auth-email" class="block text-xs font-semibold text-slate-300 mb-1.5">Email Address</label>
-          <input type="email" id="auth-email" required autocomplete="email" placeholder="you@example.com"
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
+          <input type="email" id="auth-email" required placeholder="you@gmail.com"
             class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
         </div>
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="auth-password" class="block text-xs font-semibold text-slate-300">Password</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-300">Password</label>
             <button type="button" id="auth-forgot-btn" onclick="handleForgotPassword()"
-              class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300">
+              class="text-[11px] text-emerald-400 hover:underline">
               Forgot password?
             </button>
           </div>
-          <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" placeholder="••••••••"
+          <input type="password" id="auth-password" required minlength="6" placeholder="••••••••"
             class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
         </div>
-
         <button type="submit" id="auth-submit-btn"
-          class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-950/40">
+          class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition">
           Sign In
         </button>
       </form>
 
-      <!-- Divider -->
-      <div class="relative flex items-center justify-center">
-        <div class="border-t border-slate-800 w-full"></div>
-        <span class="bg-slate-900 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">or</span>
-        <div class="border-t border-slate-800 w-full"></div>
+      <div class="relative flex items-center py-1">
+        <div class="flex-grow border-t border-slate-800"></div>
+        <span class="shrink mx-3 text-[11px] uppercase tracking-wider text-slate-500">or</span>
+        <div class="flex-grow border-t border-slate-800"></div>
       </div>
 
-      <!-- Continue with Google (via Supabase OAuth) -->
+      <!-- Continue with Google -->
       <button type="button" onclick="handleGoogleOAuthLogin()"
-        class="w-full py-2.5 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition">
+        class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow transition">
         <svg class="w-4 h-4" viewBox="0 0 24 24">
-          <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
-          <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.3 0 11.6 0 14s.6 4.7 1.6 6.6l3.7-2.8z"/>
-          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
         </svg>
         <span>Continue with Google</span>
       </button>
 
-      <!-- Offline Local Mode Fallback -->
-      <div class="pt-1 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80">
-        <button type="button" onclick="continueOfflineMode()" class="hover:text-white underline underline-offset-4">
-          Continue offline on this device
+      <div class="pt-1 flex items-center justify-between text-xs">
+        <button type="button" onclick="continueOfflineMode()" class="text-slate-400 hover:text-white underline">
+          Continue Offline (Local Device Only)
         </button>
         <button type="button" onclick="toggleAuthSetupPanel()" class="text-slate-500 hover:text-slate-300">
-          Cloud config
+          API Setup
         </button>
       </div>
     </div>
   </div>
 
-  <!-- STATIC TOP NAVIGATION HEADER -->
-  <header class="shrink-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800/80 pt-[env(safe-area-inset-top)]">
-    <div class="max-w-5xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
-      <!-- Brand Identity -->
-      <div class="flex items-center gap-2.5 shrink-0">
-        <svg class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 shadow-lg shadow-emerald-950/50 rounded-xl" viewBox="0 0 100 100" aria-hidden="true">
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <svg class="w-9 h-9 rounded-xl shadow-lg shadow-emerald-500/20 shrink-0" viewBox="0 0 100 100">
           <path d="M50 2C12 2 2 12 2 50s10 48 48 48 48-10 48-48S88 2 50 2z" fill="#15a474"/>
           <path d="M22 69A32 32 0 1 1 78 69" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
           <circle cx="50" cy="57" r="5" fill="#ffffff"/>
           <line x1="50" y1="57" x2="65" y2="42" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
           <rect x="33" y="69" width="34" height="13" rx="6.5" fill="none" stroke="#ffffff" stroke-width="5.5"/>
         </svg>
-        <span class="text-base sm:text-lg font-extrabold tracking-tight text-white">OdoTrack</span>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">OdoTrack</h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Multi-Vehicle Fuel & Maintenance Log</p>
+        </div>
       </div>
 
-      <!-- Vehicle Selector, Account Pill & Settings Actions -->
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="relative min-w-0">
-          <select id="vehicle-selector" aria-label="Select Active Vehicle"
-            class="appearance-none bg-slate-850 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-semibold pl-3 pr-8 py-2 rounded-xl border border-slate-700/80 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition cursor-pointer max-w-[155px] sm:max-w-[240px] truncate">
-          </select>
-          <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
-        </div>
+      <!-- Vehicle Selector & Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <select id="vehicle-selector" aria-label="Select Vehicle"
+          class="bg-slate-900 border border-slate-700/90 text-slate-100 text-xs sm:text-sm font-medium rounded-xl px-2.5 sm:px-3 py-2 focus:outline-none focus:border-emerald-500 max-w-[140px] sm:max-w-[210px] truncate cursor-pointer">
+        </select>
 
-        <!-- Account Status Button -->
-        <button type="button" id="header-account-btn" onclick="handleHeaderAccountClick()" title="Cloud Account & Sync Status"
-          class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 transition shrink-0">
-          <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-          <span id="header-account-label" class="hidden sm:inline max-w-[120px] truncate">Sign In</span>
+        <button id="header-account-btn" onclick="handleHeaderAccountClick()" title="Cloud Account & Sync"
+          class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-300 transition">
+          <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="header-account-label" class="hidden md:inline max-w-[100px] truncate">Sign In</span>
         </button>
 
-        <button onclick="openSettingsModal()" title="Settings & Garage Profiles" aria-label="Settings and Garage Profiles"
-          class="relative p-2.5 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <button onclick="openCsvModal()" title="Import Drivvo / CSV"
+          class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden md:inline">Import CSV</span>
+        </button>
+
+        <button onclick="openSettingsModal()" title="Garage & Settings"
+          class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white transition">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <circle cx="12" cy="12" r="3" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- MOBILE PWA INSTALL BANNER -->
-  <div id="pwa-install-banner" class="hidden shrink-0 bg-gradient-to-r from-emerald-950/90 via-slate-900 to-slate-900 border-b border-emerald-500/30 px-3 sm:px-6 py-2.5">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-6">
+
+    <!-- Mobile PWA Install Prompt Banner -->
+    <section id="pwa-install-banner" class="hidden bg-gradient-to-r from-emerald-950/90 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
           </svg>
         </div>
         <div class="min-w-0">
-          <p class="text-xs font-bold text-white truncate">Install OdoTrack on your Phone</p>
-          <p id="pwa-install-subtitle" class="text-[11px] text-emerald-300/90 truncate">Add to your Home Screen for full-screen & offline access</p>
+          <div class="text-xs sm:text-sm font-bold text-white truncate">Install OdoTrack App</div>
+          <p id="pwa-install-subtitle" class="text-[11px] text-slate-300 truncate">Add to your Home Screen for full-screen & offline access</p>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" id="pwa-install-action-btn" onclick="triggerPwaInstall()"
-          class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow">
+          class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow">
           Install
         </button>
         <button type="button" onclick="dismissPwaBanner()" aria-label="Dismiss install banner"
-          class="p-1 text-slate-400 hover:text-white transition">
+          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- MAIN APP WORKSPACE -->
-  <main class="flex-1 min-h-0 max-w-5xl w-full mx-auto px-3 sm:px-6 pt-3 sm:pt-5 flex flex-col gap-3 sm:gap-5">
+    <!-- Active Vehicle Banner -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-850 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="banner-vehicle-plate" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ABC 1000</span>
+          <span id="banner-fuel-type" class="text-xs text-slate-400">Gasoline</span>
+          <span id="banner-shared-badge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">Shared Garage</span>
+        </div>
+        <h2 id="banner-vehicle-name" class="text-xl sm:text-2xl font-bold text-white mt-1.5">My Vehicle</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+          Latest Odometer: <span id="banner-odometer" class="text-slate-200 font-semibold">0 km</span>
+        </p>
+      </div>
 
-    <!-- STATIC NON-SCROLLABLE DASHBOARD AREA -->
-    <div class="shrink-0 space-y-3 sm:space-y-4">
-
-      <!-- Active Vehicle Banner Card -->
-      <section id="vehicle-banner" class="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-850 border border-slate-800 rounded-2xl p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shadow-xl shadow-black/20">
-        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
-            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 17h14M6 17a2 2 0 11-4 0 2 2 0 014 0zm14 0a2 2 0 11-4 0 2 2 0 014 0zM4 13l1.5-5.5A2 2 0 017.43 6h9.14a2 2 0 011.93 1.5L20 13M4 13h16v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3z" />
+      <!-- Primary Log Entry Split Button -->
+      <div class="relative self-start sm:self-center">
+        <div class="inline-flex rounded-xl shadow-lg shadow-emerald-500/20">
+          <button type="button" onclick="openLogModal('fuel')"
+            class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-l-xl flex items-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 id="banner-vehicle-name" class="text-base sm:text-xl font-bold text-white truncate">My Vehicle</h1>
-              <span id="banner-vehicle-plate" class="text-[11px] sm:text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">ABC 1000</span>
-            </div>
-            <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-400 mt-0.5 flex-wrap">
-              <span class="inline-flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span id="banner-fuel-type">Gasoline (Unleaded 91/95)</span>
-              </span>
-              <span class="text-slate-600">•</span>
-              <span>Odometer: <strong id="banner-odometer" class="text-slate-200 font-semibold">0 km</strong></span>
-            </div>
-          </div>
+            <span>Log Entry</span>
+          </button>
+          <button type="button" id="log-dropdown-btn" onclick="toggleLogDropdown(event)" aria-label="More log types"
+            class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-2.5 py-2.5 rounded-r-xl border-l border-emerald-700/40 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
         </div>
 
-        <!-- Primary Quick-Log Action Button + Dropdown -->
-        <div class="relative w-full sm:w-auto shrink-0">
-          <div class="flex rounded-xl shadow-lg shadow-emerald-950/40 overflow-hidden">
-            <button onclick="openLogModal('fuel')"
-              class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Log Entry</span>
-            </button>
-            <button id="log-dropdown-btn" onclick="toggleLogDropdown(event)" aria-label="More log categories"
-              class="bg-emerald-500 hover:bg-emerald-400 border-l border-emerald-600/40 text-slate-950 px-2.5 py-2.5 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-          </div>
-
-          <div id="log-dropdown-menu" class="hidden absolute right-0 mt-2 w-full sm:w-52 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-40">
-            <button onclick="openLogModal('fuel'); closeLogDropdown();" class="w-full px-3.5 py-2 text-left text-xs sm:text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span>Fuel Fill-up</span>
-            </button>
-            <button onclick="openLogModal('service'); closeLogDropdown();" class="w-full px-3.5 py-2 text-left text-xs sm:text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5">
-              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-              <span>Service / PMS</span>
-            </button>
-            <button onclick="openLogModal('expense'); closeLogDropdown();" class="w-full px-3.5 py-2 text-left text-xs sm:text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5">
-              <span class="w-2 h-2 rounded-full bg-purple-400"></span>
-              <span>Expense / Toll / Reg</span>
-            </button>
-            <div class="my-1 border-t border-slate-800"></div>
-            <button onclick="openCsvModal(); closeLogDropdown();" class="w-full px-3.5 py-2 text-left text-xs sm:text-sm text-emerald-400 hover:bg-slate-800 flex items-center gap-2.5 font-medium">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
-              <span>Import CSV (Drivvo)</span>
-            </button>
-          </div>
+        <!-- Quick Category Dropdown -->
+        <div id="log-dropdown-menu" class="hidden absolute right-0 mt-2 w-52 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-40">
+          <button type="button" onclick="closeLogDropdown(); openLogModal('fuel')"
+            class="w-full px-4 py-2.5 text-left text-xs sm:text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span>Fuel Fill-up</span>
+          </button>
+          <button type="button" onclick="closeLogDropdown(); openLogModal('service')"
+            class="w-full px-4 py-2.5 text-left text-xs sm:text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+            <span>Service / PMS</span>
+          </button>
+          <button type="button" onclick="closeLogDropdown(); openLogModal('expense')"
+            class="w-full px-4 py-2.5 text-left text-xs sm:text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+            <span>Vehicle Expense</span>
+          </button>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- 4-Card Summary Metrics Grid -->
-      <section aria-label="Vehicle Statistics" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5">
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] sm:text-xs font-medium text-slate-400">Avg. Fuel Economy</span>
-            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l3.5-3.5M5.64 18.36A9 9 0 1118.36 5.64" />
-                <circle cx="12" cy="14" r="1.5" fill="currentColor" />
-              </svg>
-            </span>
-          </div>
-          <div class="mt-1.5 sm:mt-2">
-            <div id="stat-avg-kml" class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">-- km/L</div>
-            <div id="stat-last-kml" class="text-[11px] sm:text-xs text-emerald-400 mt-0.5 truncate">Log 2 full tanks to compute</div>
-          </div>
-        </div>
+    <!-- KPI Analytics Grid -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-4">
+        <div class="text-xs font-medium text-slate-400">Avg Fuel Economy</div>
+        <div id="stat-avg-kml" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">-- km/L</div>
+        <div id="stat-last-kml" class="text-[11px] text-slate-500 mt-1">Log 2 full tanks to compute</div>
+      </div>
 
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] sm:text-xs font-medium text-slate-400">Total Fuel Spend</span>
-            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h10M6 20V5a1 1 0 011-1h6a1 1 0 011 1v15M6 10h8M14 7l3 3v6a1.5 1.5 0 003 0v-4l-1.5-1.5" />
-              </svg>
-            </span>
-          </div>
-          <div class="mt-1.5 sm:mt-2">
-            <div id="stat-fuel-spend" class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">₱0.00</div>
-            <div id="stat-fuel-liters" class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">0.0 L logged</div>
-          </div>
-        </div>
+      <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-4">
+        <div class="text-xs font-medium text-slate-400">Total Fuel Spend</div>
+        <div id="stat-fuel-spend" class="text-xl sm:text-2xl font-extrabold text-white mt-1">₱0.00</div>
+        <div id="stat-fuel-liters" class="text-[11px] text-slate-500 mt-1">0.0 L logged</div>
+      </div>
 
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] sm:text-xs font-medium text-slate-400">Service & Expenses</span>
-            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
-              </svg>
-            </span>
-          </div>
-          <div class="mt-1.5 sm:mt-2">
-            <div id="stat-other-spend" class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">₱0.00</div>
-            <div id="stat-other-breakdown" class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">PMS ₱0.00 • Fees ₱0.00</div>
-          </div>
-        </div>
+      <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-4">
+        <div class="text-xs font-medium text-slate-400">Service & Expenses</div>
+        <div id="stat-other-spend" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-1">₱0.00</div>
+        <div id="stat-other-breakdown" class="text-[11px] text-slate-500 mt-1">PMS ₱0 • Fees ₱0</div>
+      </div>
 
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] sm:text-xs font-medium text-slate-400">Total Cost / km</span>
-            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <circle cx="6" cy="19" r="2.5" />
-                <circle cx="18" cy="5" r="2.5" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 19H12a3 3 0 003-3v-4a3 3 0 013-3h-2.5" />
-              </svg>
-            </span>
-          </div>
-          <div class="mt-1.5 sm:mt-2">
-            <div id="stat-cost-per-km" class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">-- / km</div>
-            <div id="stat-distance-tracked" class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">Over 0 km tracked</div>
-          </div>
-        </div>
-      </section>
-    </div>
+      <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-4">
+        <div class="text-xs font-medium text-slate-400">Running Cost / km</div>
+        <div id="stat-cost-per-km" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-1">-- / km</div>
+        <div id="stat-distance-tracked" class="text-[11px] text-slate-500 mt-1">Over 0 km tracked</div>
+      </div>
+    </section>
 
-    <!-- TIMELINE SECTION -->
-    <section class="flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3">
-      <div class="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 pt-0.5">
-        <div class="flex items-baseline justify-between sm:block">
-          <h2 class="text-sm sm:text-lg font-bold text-white">Activity Timeline</h2>
-          <p class="hidden sm:block text-xs text-slate-400">Chronological history of fuel, maintenance, and vehicle expenses</p>
-        </div>
-
-        <div id="filter-tabs" class="grid grid-cols-4 sm:flex items-center gap-1 sm:gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 w-full sm:w-auto">
+    <!-- Activity Filter Bar & Timeline -->
+    <section class="space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Vehicle Activity Log</h3>
+        <div class="grid grid-cols-4 sm:flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 w-full sm:w-auto">
           <button data-filter="all" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition text-center">All</button>
           <button data-filter="fuel" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition text-center">Fuel</button>
           <button data-filter="service" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition text-center">Service</button>
@@ -408,16 +316,15 @@
         </div>
       </div>
 
-      <div id="timeline-feed" class="flex-1 min-h-0 overflow-y-auto pr-0.5 sm:pr-1.5 space-y-2.5 sm:space-y-3 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-6"></div>
+      <div id="timeline-feed" class="space-y-2.5"></div>
     </section>
-
   </main>
 
-  <!-- MODAL 1: Add / Edit Log Entry Modal -->
+  <!-- MODAL 1: Add / Edit Entry -->
   <div id="log-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-900 border border-slate-800 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2">
           <span id="log-modal-dot" class="w-3 h-3 rounded-full bg-amber-400"></span>
           <h3 id="log-modal-title" class="text-base sm:text-lg font-bold text-white">Log Fuel Fill-up</h3>
         </div>
@@ -428,122 +335,124 @@
         </button>
       </div>
 
+      <div class="px-5 pt-3 shrink-0">
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <button type="button" data-cat="fuel" onclick="switchLogCategory('fuel')"
+            class="cat-tab-btn py-2 rounded-lg text-xs font-bold bg-slate-800 text-white shadow transition">Fuel</button>
+          <button type="button" data-cat="service" onclick="switchLogCategory('service')"
+            class="cat-tab-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Service / PMS</button>
+          <button type="button" data-cat="expense" onclick="switchLogCategory('expense')"
+            class="cat-tab-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Expense</button>
+        </div>
+      </div>
+
       <form id="log-form" onsubmit="handleSaveLog(event)" class="p-5 space-y-4 overflow-y-auto">
         <input type="hidden" id="log-id" />
         <input type="hidden" id="log-category" value="fuel" />
 
-        <div id="log-category-tabs" class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
-          <button type="button" data-cat="fuel" onclick="switchLogCategory('fuel')" class="cat-tab-btn py-2 rounded-lg text-xs font-bold transition">Fuel</button>
-          <button type="button" data-cat="service" onclick="switchLogCategory('service')" class="cat-tab-btn py-2 rounded-lg text-xs font-bold transition">Service</button>
-          <button type="button" data-cat="expense" onclick="switchLogCategory('expense')" class="cat-tab-btn py-2 rounded-lg text-xs font-bold transition">Expense</button>
-        </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="log-date" class="block text-xs font-semibold text-slate-300 mb-1.5">Date</label>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Date</label>
             <input type="date" id="log-date" required
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
-            <label for="log-odometer" class="block text-xs font-semibold text-slate-300 mb-1.5">Odometer (km)</label>
-            <input type="number" step="1" min="0" id="log-odometer" required placeholder="e.g. 23150"
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Odometer (km)</label>
+            <input type="number" id="log-odometer" required min="0" step="1" placeholder="e.g. 13150"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
           </div>
         </div>
 
-        <!-- FUEL-SPECIFIC FIELDS -->
+        <!-- FUEL FIELDS -->
         <div id="fuel-fields" class="space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-3 gap-2.5">
             <div>
-              <label for="fuel-liters" class="block text-xs font-semibold text-slate-300 mb-1.5">Volume (Liters)</label>
-              <input type="number" step="0.01" min="0.01" id="fuel-liters" oninput="recalcFuelFields('liters')" placeholder="25.50"
-                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Liters</label>
+              <input type="number" id="fuel-liters" step="0.001" min="0" placeholder="30.00" oninput="recalcFuelFields('liters')"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
             </div>
             <div>
-              <label for="fuel-price-per-liter" class="block text-xs font-semibold text-slate-300 mb-1.5">Price / Liter (₱)</label>
-              <input type="number" step="0.01" min="0.01" id="fuel-price-per-liter" oninput="recalcFuelFields('ppl')" placeholder="64.50"
-                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Price / L (₱)</label>
+              <input type="number" id="fuel-price-per-liter" step="0.01" min="0" placeholder="64.50" oninput="recalcFuelFields('ppl')"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
             </div>
             <div>
-              <label for="fuel-total-cost" class="block text-xs font-semibold text-slate-300 mb-1.5">Total Cost (₱)</label>
-              <input type="number" step="0.01" min="0.01" id="fuel-total-cost" oninput="recalcFuelFields('total')" placeholder="1644.75"
-                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Total Cost (₱)</label>
+              <input type="number" id="fuel-total-cost" step="0.01" min="0" placeholder="1935.00" oninput="recalcFuelFields('total')"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
             <div>
-              <label for="fuel-station" class="block text-xs font-semibold text-slate-300 mb-1.5">Gas Station / Grade</label>
-              <input type="text" id="fuel-station" placeholder="e.g. Petron XCS / Shell V-Power"
-                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Gas Station / Fuel Grade</label>
+              <input type="text" id="fuel-station" placeholder="e.g. Petron XCS 95"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
             </div>
-            <label class="flex items-center gap-3 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer sm:mt-5">
-              <input type="checkbox" id="fuel-full-tank" checked class="w-4 h-4 accent-emerald-500 rounded" />
-              <div>
-                <div class="text-xs font-semibold text-white">Full Tank Fill-up</div>
-                <div class="text-[11px] text-slate-400">Used to calculate exact km/L</div>
-              </div>
+            <label class="flex items-center gap-2.5 pt-4 sm:pt-5 cursor-pointer select-none">
+              <input type="checkbox" id="fuel-full-tank" checked class="w-4 h-4 rounded accent-emerald-500" />
+              <span class="text-xs font-semibold text-slate-200">Full Tank Fill-up (for km/L)</span>
             </label>
           </div>
         </div>
 
-        <!-- SERVICE-SPECIFIC FIELDS -->
+        <!-- SERVICE / PMS FIELDS -->
         <div id="service-fields" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Service Type</label>
+            <select id="service-type"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
+            </select>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="service-type" class="block text-xs font-semibold text-slate-300 mb-1.5">Service Type</label>
-              <select id="service-type"
-                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
-              </select>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Total Cost (₱)</label>
+              <input type="number" id="service-cost" step="0.01" min="0" placeholder="3500.00"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
             </div>
             <div>
-              <label for="service-cost" class="block text-xs font-semibold text-slate-300 mb-1.5">Total Cost (₱)</label>
-              <input type="number" step="0.01" min="0" id="service-cost" placeholder="4500.00"
-                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Service Center / Shop</label>
+              <input type="text" id="service-vendor" placeholder="e.g. Casa / Service Center"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
             </div>
-          </div>
-          <div>
-            <label for="service-vendor" class="block text-xs font-semibold text-slate-300 mb-1.5">Shop / Casa / Mechanic</label>
-            <input type="text" id="service-vendor" placeholder="e.g. Authorized Service Center / Auto Shop"
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
           </div>
         </div>
 
-        <!-- EXPENSE-SPECIFIC FIELDS -->
+        <!-- EXPENSE FIELDS -->
         <div id="expense-fields" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Expense Category</label>
+            <select id="expense-type"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400">
+            </select>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="expense-type" class="block text-xs font-semibold text-slate-300 mb-1.5">Expense Category</label>
-              <select id="expense-type"
-                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400">
-              </select>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Total Cost (₱)</label>
+              <input type="number" id="expense-cost" step="0.01" min="0" placeholder="500.00"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400" />
             </div>
             <div>
-              <label for="expense-cost" class="block text-xs font-semibold text-slate-300 mb-1.5">Total Cost (₱)</label>
-              <input type="number" step="0.01" min="0" id="expense-cost" placeholder="500.00"
-                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400" />
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Merchant / Location</label>
+              <input type="text" id="expense-vendor" placeholder="e.g. Autosweep / Easytrip / LTO"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400" />
             </div>
-          </div>
-          <div>
-            <label for="expense-vendor" class="block text-xs font-semibold text-slate-300 mb-1.5">Merchant / Agency (Optional)</label>
-            <input type="text" id="expense-vendor" placeholder="e.g. CCLEX / LTO / Comprehensive Insurance"
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400" />
           </div>
         </div>
 
         <div>
-          <label for="log-notes" class="block text-xs font-semibold text-slate-300 mb-1.5">Notes / Remarks (Optional)</label>
-          <textarea id="log-notes" rows="2" placeholder="Add trip details, oil viscosity, or receipt reference..."
-            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Notes (Optional)</label>
+          <input type="text" id="log-notes" placeholder="Any remarks, oil viscosity, parts replaced..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
         </div>
 
-        <div class="pt-2 flex items-center justify-end gap-2.5">
+        <div class="flex items-center justify-end gap-2.5 pt-2">
           <button type="button" onclick="closeLogModal()"
             class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition">
             Cancel
           </button>
           <button type="submit"
-            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-950 bg-emerald-500 hover:bg-emerald-400 transition shadow-lg shadow-emerald-950/40">
+            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-950 bg-emerald-500 hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/20">
             Save Entry
           </button>
         </div>
@@ -551,11 +460,11 @@
     </div>
   </div>
 
-  <!-- MODAL 2: Settings, Garage Profiles, Custom Types & Supabase Cloud Account -->
+  <!-- MODAL 2: Garage, Shared Family Drivers & Settings -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-900 border border-slate-800 w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
-        <h3 class="text-base sm:text-lg font-bold text-white">Settings & Garage Profiles</h3>
+        <h3 class="text-base sm:text-lg font-bold text-white">Garage & Settings</h3>
         <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -564,51 +473,79 @@
       </div>
 
       <div class="p-5 space-y-6 overflow-y-auto">
-        <!-- Cloud Account & Sync Section -->
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <!-- Cloud Account, Sync & Shared Family Garage -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Cloud Account & Database Sync</h4>
-            <span id="cloud-sync-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">Offline Mode</span>
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Cloud Account & Shared Garage</h4>
+              <p class="text-[11px] text-slate-400">Sync across devices & share vehicles with family drivers</p>
+            </div>
+            <span id="cloud-sync-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">Offline</span>
           </div>
 
-          <div id="cloud-signed-in-box" class="hidden space-y-2.5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-              <div>
-                <div class="text-slate-400">Signed in as <strong id="cloud-user-email" class="text-white">user@example.com</strong></div>
-                <div id="cloud-last-synced" class="text-[11px] text-slate-500 mt-0.5">Last synced: --</div>
+          <!-- Signed-In View -->
+          <div id="cloud-signed-in-box" class="hidden space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs">
+              <div class="truncate">
+                <div id="cloud-user-email" class="text-slate-200 font-semibold truncate">user@email.com</div>
+                <div id="cloud-role-summary" class="text-[11px] text-emerald-400">Role: Garage Owner</div>
+                <div id="cloud-last-synced" class="text-[11px] text-slate-500">Last synced: --</div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 shrink-0">
                 <button type="button" onclick="pushStateToSupabase(false)"
-                  class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-semibold transition">
+                  class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs transition">
                   Push Now
                 </button>
                 <button type="button" onclick="pullStateFromSupabase(false)"
-                  class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 font-semibold transition">
+                  class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold text-xs transition">
                   Pull Now
                 </button>
                 <button type="button" onclick="handleSignOut()"
-                  class="px-3 py-1.5 rounded-lg bg-rose-950/60 text-rose-300 hover:bg-rose-900/60 font-semibold transition">
+                  class="px-3 py-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 font-semibold text-xs transition">
                   Sign Out
                 </button>
               </div>
             </div>
+
+            <!-- Owner: Invite Family / Additional Drivers -->
+            <div id="shared-garage-owner-panel" class="space-y-2 pt-2 border-t border-slate-800/80">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-200">Family / Additional Drivers</span>
+                <span class="text-[11px] text-slate-500">Logs sync into your garage</span>
+              </div>
+              <div class="flex gap-2">
+                <input type="email" id="invite-driver-email" placeholder="driver@gmail.com"
+                  class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
+                <button type="button" onclick="inviteGarageMember()"
+                  class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shrink-0 transition">
+                  Add Driver
+                </button>
+              </div>
+              <div id="garage-members-list" class="space-y-1.5"></div>
+            </div>
+
+            <!-- Member: Shared Garage Notice -->
+            <div id="shared-garage-member-panel" class="hidden bg-sky-950/30 border border-sky-800/60 rounded-lg px-3 py-2 text-xs text-sky-200">
+              You are connected to a <strong class="text-white">Shared Family Garage</strong>. Any fuel, service, or expense entries you log automatically sync to the primary family garage.
+            </div>
           </div>
 
-          <div id="cloud-signed-out-box" class="space-y-2.5">
-            <p class="text-xs text-slate-400">Sign in with Email/Password or Google to sync your garage automatically across your PC and phone.</p>
+          <!-- Signed-Out View -->
+          <div id="cloud-signed-out-box" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2.5">
+            <p class="text-xs text-slate-300">Sign in to back up and sync your garage across devices.</p>
             <button type="button" onclick="closeSettingsModal(); openAuthScreen();"
-              class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
-              Sign In / Create Cloud Account
+              class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shrink-0 transition">
+              Sign In / Create Account
             </button>
           </div>
 
-          <!-- Collapsible Supabase Endpoint Override -->
-          <details class="pt-2 border-t border-slate-800/80 text-xs">
-            <summary class="cursor-pointer text-slate-400 hover:text-slate-200 font-medium select-none">Supabase Project Credentials</summary>
-            <div class="mt-2.5 space-y-2">
-              <input type="url" id="settings-supabase-url" placeholder="https://your-project.supabase.co"
+          <!-- Optional Supabase Config Override -->
+          <details class="text-xs text-slate-400">
+            <summary class="cursor-pointer hover:text-slate-200 font-semibold">Supabase Connection Settings</summary>
+            <div class="mt-2.5 space-y-2 pt-2 border-t border-slate-800">
+              <input type="url" id="settings-supabase-url" placeholder="Supabase Project URL (https://xxxxx.supabase.co)"
                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
-              <input type="text" id="settings-supabase-key" placeholder="Supabase Anon Public Key"
+              <input type="text" id="settings-supabase-key" placeholder="Supabase Publishable Key (sb_publishable_...)"
                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
               <button type="button" onclick="saveSupabaseConfigFromSettings()"
                 class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-semibold text-xs">
@@ -869,7 +806,7 @@
 
   <script>
     // =========================================================================
-    // 1. SUPABASE CONFIGURATION (Paste your Supabase Project URL & Anon Key)
+    // 1. SUPABASE CONFIGURATION
     // =========================================================================
     const SUPABASE_CONFIG = {
       url: 'https://ynfxpksqigeykwvfawrc.supabase.co',
@@ -886,13 +823,16 @@
         saved = JSON.parse(localStorage.getItem(SUPABASE_CREDS_STORAGE_KEY) || '{}');
       } catch (_) {}
 
-      const url = (saved.url || (SUPABASE_CONFIG.url !== 'YOUR_SUPABASE_PROJECT_URL' ? SUPABASE_CONFIG.url : '')).trim();
+      const url = (saved.url || (SUPABASE_CONFIG.url !== 'YOUR_SUPABASE_PROJECT_URL' ? SUPABASE_CONFIG.url : '')).replace(/\/+$/, '').trim();
       const anonKey = (saved.anonKey || (SUPABASE_CONFIG.anonKey !== 'YOUR_SUPABASE_ANON_PUBLIC_KEY' ? SUPABASE_CONFIG.anonKey : '')).trim();
       return { url, anonKey };
     }
 
     let supabaseClient = null;
     let currentUser = null;
+    let activeGarageOwnerId = null;
+    let isSharedMember = false;
+    let garageMembers = [];
     let authMode = 'signin';
     let lastCloudSyncIso = null;
     let isSyncingNow = false;
@@ -939,6 +879,8 @@
       activeVehicleId: 'veh-default-1',
       serviceTypes: [...DEFAULT_SERVICE_TYPES],
       expenseTypes: [...DEFAULT_EXPENSE_TYPES],
+      deletedLogIds: [],
+      deletedVehicleIds: [],
       vehicles: [
         {
           id: 'veh-default-1',
@@ -1007,7 +949,7 @@
     let deferredInstallPrompt = null;
 
     // =========================================================================
-    // 3. CORE STATE MANAGEMENT & ANALYTICS
+    // 3. CORE STATE MANAGEMENT, CONFLICT-SAFE MERGE & ANALYTICS
     // =========================================================================
     function loadState() {
       try {
@@ -1017,6 +959,8 @@
         return {
           ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
           ...parsed,
+          deletedLogIds: Array.isArray(parsed.deletedLogIds) ? parsed.deletedLogIds : [],
+          deletedVehicleIds: Array.isArray(parsed.deletedVehicleIds) ? parsed.deletedVehicleIds : [],
           serviceTypes: Array.isArray(parsed.serviceTypes) && parsed.serviceTypes.length
             ? parsed.serviceTypes
             : [...DEFAULT_SERVICE_TYPES],
@@ -1034,9 +978,97 @@
       }
     }
 
+    function mergeAppStates(localSt, remoteSt) {
+      if (!remoteSt || !Array.isArray(remoteSt.vehicles)) return localSt;
+      if (!localSt || !Array.isArray(localSt.vehicles)) return remoteSt;
+
+      const localIsDemoOnly = localSt.logs.every(l => String(l.id).startsWith('demo-'));
+      if (localIsDemoOnly) {
+        return {
+          ...loadState(),
+          ...remoteSt
+        };
+      }
+
+      const deletedLogSet = new Set([
+        ...(localSt.deletedLogIds || []),
+        ...(remoteSt.deletedLogIds || [])
+      ]);
+      const deletedVehSet = new Set([
+        ...(localSt.deletedVehicleIds || []),
+        ...(remoteSt.deletedVehicleIds || [])
+      ]);
+
+      const vehMap = new Map();
+      for (const v of remoteSt.vehicles) {
+        if (!deletedVehSet.has(v.id)) vehMap.set(v.id, { ...v });
+      }
+      for (const v of localSt.vehicles) {
+        if (deletedVehSet.has(v.id)) continue;
+        if (vehMap.has(v.id)) {
+          const existing = vehMap.get(v.id);
+          const localNewer = new Date(v.updatedAt || 0).getTime() >= new Date(existing.updatedAt || 0).getTime();
+          const base = localNewer ? v : existing;
+          vehMap.set(v.id, {
+            ...base,
+            odometer: Math.max(Number(existing.odometer) || 0, Number(v.odometer) || 0)
+          });
+        } else {
+          vehMap.set(v.id, { ...v });
+        }
+      }
+
+      const mergedVehicles = Array.from(vehMap.values());
+      if (!mergedVehicles.length) {
+        mergedVehicles.push(...JSON.parse(JSON.stringify(DEFAULT_STATE.vehicles)));
+      }
+
+      const logMap = new Map();
+      for (const l of remoteSt.logs || []) {
+        if (!deletedLogSet.has(l.id) && !String(l.id).startsWith('demo-')) {
+          logMap.set(l.id, { ...l });
+        }
+      }
+      for (const l of localSt.logs || []) {
+        if (deletedLogSet.has(l.id) || String(l.id).startsWith('demo-')) continue;
+        if (logMap.has(l.id)) {
+          const existing = logMap.get(l.id);
+          const localNewer = new Date(l.updatedAt || 0).getTime() >= new Date(existing.updatedAt || 0).getTime();
+          logMap.set(l.id, localNewer ? { ...l } : existing);
+        } else {
+          logMap.set(l.id, { ...l });
+        }
+      }
+
+      const mergedServiceTypes = Array.from(new Set([
+        ...(remoteSt.serviceTypes || []),
+        ...(localSt.serviceTypes || [])
+      ]));
+      const mergedExpenseTypes = Array.from(new Set([
+        ...(remoteSt.expenseTypes || []),
+        ...(localSt.expenseTypes || [])
+      ]));
+
+      const activeVehicleId = mergedVehicles.some(v => v.id === localSt.activeVehicleId)
+        ? localSt.activeVehicleId
+        : (mergedVehicles.some(v => v.id === remoteSt.activeVehicleId)
+          ? remoteSt.activeVehicleId
+          : mergedVehicles[0].id);
+
+      return {
+        ...localSt,
+        activeVehicleId,
+        serviceTypes: mergedServiceTypes.length ? mergedServiceTypes : [...DEFAULT_SERVICE_TYPES],
+        expenseTypes: mergedExpenseTypes.length ? mergedExpenseTypes : [...DEFAULT_EXPENSE_TYPES],
+        deletedLogIds: Array.from(deletedLogSet).slice(-500),
+        deletedVehicleIds: Array.from(deletedVehSet).slice(-100),
+        vehicles: mergedVehicles,
+        logs: Array.from(logMap.values())
+      };
+    }
+
     function saveState(skipCloudPush = false) {
       try {
-        // Strip legacy googleDrive key if present from older backups
         const { googleDrive, ...cleanState } = appState;
         cleanState.updatedAt = new Date().toISOString();
         appState = cleanState;
@@ -1157,7 +1189,7 @@
     }
 
     // =========================================================================
-    // 4. SUPABASE AUTHENTICATION & CLOUD DATABASE SYNC
+    // 4. SUPABASE AUTH, SHARED FAMILY GARAGE & CONFLICT-SAFE SYNC
     // =========================================================================
     function openAuthScreen() {
       const { url, anonKey } = getSupabaseCreds();
@@ -1176,10 +1208,10 @@
     }
 
     function saveSupabaseConfigFromAuth() {
-      const url = document.getElementById('auth-setup-url').value.trim();
+      const url = document.getElementById('auth-setup-url').value.trim().replace(/\/+$/, '');
       const anonKey = document.getElementById('auth-setup-key').value.trim();
       if (!url || !anonKey) {
-        showToast('Enter both the Supabase Project URL and Anon Key.', 'error');
+        showToast('Enter both the Supabase Project URL and Publishable Key.', 'error');
         return;
       }
       localStorage.setItem(SUPABASE_CREDS_STORAGE_KEY, JSON.stringify({ url, anonKey }));
@@ -1189,10 +1221,10 @@
     }
 
     function saveSupabaseConfigFromSettings() {
-      const url = document.getElementById('settings-supabase-url').value.trim();
+      const url = document.getElementById('settings-supabase-url').value.trim().replace(/\/+$/, '');
       const anonKey = document.getElementById('settings-supabase-key').value.trim();
       if (!url || !anonKey) {
-        showToast('Enter both the Supabase Project URL and Anon Key.', 'error');
+        showToast('Enter both the Supabase Project URL and Publishable Key.', 'error');
         return;
       }
       localStorage.setItem(SUPABASE_CREDS_STORAGE_KEY, JSON.stringify({ url, anonKey }));
@@ -1218,7 +1250,7 @@
       e.preventDefault();
       if (!supabaseClient && !initSupabaseClient()) {
         document.getElementById('auth-setup-panel').classList.remove('hidden');
-        showToast('Configure your Supabase URL & Anon Key first.', 'error');
+        showToast('Configure your Supabase URL & Key first.', 'error');
         return;
       }
 
@@ -1250,7 +1282,7 @@
             currentUser = data.user;
             closeAuthScreen();
             showToast('Account created & signed in!', 'success');
-            await pushStateToSupabase(false);
+            await syncInitialSupabaseState(false);
           } else {
             showToast('Check your email inbox to confirm your account, then sign in.', 'info');
             switchAuthMode('signin');
@@ -1287,7 +1319,7 @@
     async function handleGoogleOAuthLogin() {
       if (!supabaseClient && !initSupabaseClient()) {
         document.getElementById('auth-setup-panel').classList.remove('hidden');
-        showToast('Configure your Supabase URL & Anon Key first.', 'error');
+        showToast('Configure your Supabase URL & Key first.', 'error');
         return;
       }
       localStorage.removeItem(OFFLINE_BYPASS_KEY);
@@ -1322,11 +1354,138 @@
         await supabaseClient.auth.signOut();
       }
       currentUser = null;
+      activeGarageOwnerId = null;
+      isSharedMember = false;
+      garageMembers = [];
       lastCloudSyncIso = null;
       updateSyncUiStatus();
       closeSettingsModal();
       openAuthScreen();
       showToast('Signed out of cloud account.', 'info');
+    }
+
+    async function resolveGarageContext() {
+      if (!supabaseClient || !currentUser) {
+        activeGarageOwnerId = null;
+        isSharedMember = false;
+        garageMembers = [];
+        return;
+      }
+
+      activeGarageOwnerId = currentUser.id;
+      isSharedMember = false;
+
+      try {
+        const { data: invites, error: inviteErr } = await supabaseClient
+          .from('odotrack_garage_members')
+          .select('owner_id, member_email, role')
+          .ilike('member_email', currentUser.email);
+
+        if (!inviteErr && Array.isArray(invites) && invites.length > 0) {
+          const externalInvite = invites.find(inv => inv.owner_id !== currentUser.id);
+          if (externalInvite) {
+            activeGarageOwnerId = externalInvite.owner_id;
+            isSharedMember = true;
+          }
+        }
+
+        if (!isSharedMember) {
+          const { data: members, error: memErr } = await supabaseClient
+            .from('odotrack_garage_members')
+            .select('id, member_email, role, created_at')
+            .eq('owner_id', currentUser.id)
+            .order('created_at', { ascending: true });
+
+          if (!memErr && Array.isArray(members)) {
+            garageMembers = members;
+          }
+        } else {
+          garageMembers = [];
+        }
+      } catch (err) {
+        console.warn('Garage membership lookup notice:', err);
+      }
+
+      renderGarageMembersList();
+      updateSyncUiStatus();
+    }
+
+    async function inviteGarageMember() {
+      if (!supabaseClient || !currentUser || isSharedMember) return;
+      const input = document.getElementById('invite-driver-email');
+      const email = input.value.trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        showToast('Enter a valid Gmail address for your family driver.', 'error');
+        return;
+      }
+      if (email === currentUser.email.toLowerCase()) {
+        showToast('You are already the owner of this garage.', 'info');
+        return;
+      }
+
+      try {
+        const { error } = await supabaseClient
+          .from('odotrack_garage_members')
+          .insert({
+            owner_id: currentUser.id,
+            member_email: email,
+            role: 'driver'
+          });
+
+        if (error) {
+          if (error.code === '23505') {
+            showToast('That email is already added to your garage.', 'info');
+          } else {
+            throw error;
+          }
+          return;
+        }
+
+        input.value = '';
+        await resolveGarageContext();
+        showToast(`Added ${email} to your shared garage!`, 'success');
+      } catch (err) {
+        showToast(err.message || 'Could not add driver.', 'error');
+      }
+    }
+
+    async function removeGarageMember(memberId, email) {
+      if (!supabaseClient || !currentUser || isSharedMember) return;
+      try {
+        const { error } = await supabaseClient
+          .from('odotrack_garage_members')
+          .delete()
+          .eq('id', memberId)
+          .eq('owner_id', currentUser.id);
+
+        if (error) throw error;
+        await resolveGarageContext();
+        showToast(`Removed ${email} from shared garage.`, 'info');
+      } catch (err) {
+        showToast(err.message || 'Failed to remove driver.', 'error');
+      }
+    }
+
+    function renderGarageMembersList() {
+      const listEl = document.getElementById('garage-members-list');
+      if (!listEl) return;
+      if (!garageMembers.length) {
+        listEl.innerHTML = `<p class="text-[11px] text-slate-500 italic">No additional drivers invited yet.</p>`;
+        return;
+      }
+      listEl.innerHTML = garageMembers.map(m => `
+        <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span class="text-slate-200 truncate">${escapeHtml(m.member_email)}</span>
+            <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">Driver</span>
+          </div>
+          <button type="button" onclick="removeGarageMember('${escapeJs(m.id)}', '${escapeJs(m.member_email)}')"
+            class="text-[11px] font-semibold text-rose-400 hover:text-rose-300 shrink-0">
+            Remove
+          </button>
+        </div>
+      `).join('');
     }
 
     function updateSyncUiStatus() {
@@ -1336,18 +1495,37 @@
       const signedInBox = document.getElementById('cloud-signed-in-box');
       const signedOutBox = document.getElementById('cloud-signed-out-box');
       const emailEl = document.getElementById('cloud-user-email');
+      const roleEl = document.getElementById('cloud-role-summary');
       const lastSyncEl = document.getElementById('cloud-last-synced');
+      const ownerPanel = document.getElementById('shared-garage-owner-panel');
+      const memberPanel = document.getElementById('shared-garage-member-panel');
+      const bannerSharedBadge = document.getElementById('banner-shared-badge');
+
+      const showSharedTag = isSharedMember || garageMembers.length > 0;
+      if (bannerSharedBadge) {
+        bannerSharedBadge.classList.toggle('hidden', !showSharedTag);
+        bannerSharedBadge.textContent = isSharedMember ? 'Shared Family Garage' : `Shared (${garageMembers.length + 1} drivers)`;
+      }
 
       if (currentUser) {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (dot) dot.className = isSharedMember ? 'w-2 h-2 rounded-full bg-sky-400' : 'w-2 h-2 rounded-full bg-emerald-400';
         if (headerLabel) headerLabel.textContent = currentUser.email.split('@')[0];
         if (badge) {
-          badge.textContent = isSyncingNow ? 'Syncing...' : 'Cloud Sync Active';
-          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+          badge.textContent = isSyncingNow ? 'Syncing...' : (isSharedMember ? 'Shared Garage Active' : 'Cloud Sync Active');
+          badge.className = isSharedMember
+            ? 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300'
+            : 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
         }
         if (signedInBox) signedInBox.classList.remove('hidden');
         if (signedOutBox) signedOutBox.classList.add('hidden');
         if (emailEl) emailEl.textContent = currentUser.email;
+        if (roleEl) {
+          roleEl.textContent = isSharedMember
+            ? 'Role: Shared Garage Driver'
+            : (garageMembers.length ? `Role: Garage Owner (${garageMembers.length} invited driver${garageMembers.length > 1 ? 's' : ''})` : 'Role: Garage Owner');
+        }
+        if (ownerPanel) ownerPanel.classList.toggle('hidden', isSharedMember);
+        if (memberPanel) memberPanel.classList.toggle('hidden', !isSharedMember);
         if (lastSyncEl) {
           lastSyncEl.textContent = lastCloudSyncIso
             ? `Last synced: ${new Date(lastCloudSyncIso).toLocaleString()}`
@@ -1367,37 +1545,29 @@
 
     async function syncInitialSupabaseState(silent = true) {
       if (!supabaseClient || !currentUser) return;
+      await resolveGarageContext();
+      const targetOwnerId = activeGarageOwnerId || currentUser.id;
+
       try {
         const { data, error } = await supabaseClient
           .from('odotrack_user_data')
           .select('state, updated_at')
-          .eq('user_id', currentUser.id)
+          .eq('user_id', targetOwnerId)
           .maybeSingle();
 
         if (error) throw error;
 
-        const isOnlyDemo = appState.logs.every(l => String(l.id).startsWith('demo-'));
-
         if (data && data.state && Array.isArray(data.state.vehicles)) {
-          const remoteUpdated = new Date(data.updated_at || data.state.updatedAt || 0).getTime();
-          const localUpdated = new Date(appState.updatedAt || 0).getTime();
+          appState = mergeAppStates(appState, data.state);
+          saveState(true);
+          renderGarageList();
+          renderAll();
+          lastCloudSyncIso = data.updated_at || new Date().toISOString();
+          updateSyncUiStatus();
 
-          if (isOnlyDemo || remoteUpdated >= localUpdated) {
-            appState = {
-              ...loadState(),
-              ...data.state
-            };
-            saveState(true);
-            renderGarageList();
-            renderAll();
-            lastCloudSyncIso = data.updated_at || new Date().toISOString();
-            updateSyncUiStatus();
-            if (!silent) showToast('Loaded your garage from Supabase!', 'success');
-          } else {
-            await pushStateToSupabase(silent);
-          }
-        } else {
-          // First time this user logged in — upload their current local garage to Supabase
+          await pushStateToSupabase(true);
+          if (!silent) showToast('Synced with your cloud garage!', 'success');
+        } else if (!isSharedMember) {
           await pushStateToSupabase(silent);
         }
       } catch (err) {
@@ -1408,24 +1578,47 @@
 
     async function pushStateToSupabase(silent = false) {
       if (!supabaseClient || !currentUser) return;
+      const targetOwnerId = activeGarageOwnerId || currentUser.id;
       isSyncingNow = true;
       updateSyncUiStatus();
       try {
+        const { data: remoteRow, error: fetchErr } = await supabaseClient
+          .from('odotrack_user_data')
+          .select('state')
+          .eq('user_id', targetOwnerId)
+          .maybeSingle();
+
+        if (!fetchErr && remoteRow?.state) {
+          appState = mergeAppStates(appState, remoteRow.state);
+        }
+
         const nowIso = new Date().toISOString();
         appState.updatedAt = nowIso;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
 
-        const { error } = await supabaseClient
-          .from('odotrack_user_data')
-          .upsert({
-            user_id: currentUser.id,
-            state: appState,
-            updated_at: nowIso
-          }, { onConflict: 'user_id' });
+        if (isSharedMember) {
+          const { error } = await supabaseClient
+            .from('odotrack_user_data')
+            .update({
+              state: appState,
+              updated_at: nowIso
+            })
+            .eq('user_id', targetOwnerId);
+          if (error) throw error;
+        } else {
+          const { error } = await supabaseClient
+            .from('odotrack_user_data')
+            .upsert({
+              user_id: targetOwnerId,
+              state: appState,
+              updated_at: nowIso
+            }, { onConflict: 'user_id' });
+          if (error) throw error;
+        }
 
-        if (error) throw error;
         lastCloudSyncIso = nowIso;
-        if (!silent) showToast('Saved to cloud database!', 'success');
+        renderAll();
+        if (!silent) showToast('Saved & synced to cloud garage!', 'success');
       } catch (err) {
         console.error('Supabase push error:', err);
         if (!silent) showToast('Cloud save failed: ' + (err.message || ''), 'error');
@@ -1437,25 +1630,23 @@
 
     async function pullStateFromSupabase(silent = false) {
       if (!supabaseClient || !currentUser) return;
+      const targetOwnerId = activeGarageOwnerId || currentUser.id;
       isSyncingNow = true;
       updateSyncUiStatus();
       try {
         const { data, error } = await supabaseClient
           .from('odotrack_user_data')
           .select('state, updated_at')
-          .eq('user_id', currentUser.id)
+          .eq('user_id', targetOwnerId)
           .maybeSingle();
 
         if (error) throw error;
         if (!data || !data.state) {
-          if (!silent) showToast('No cloud backup found for this account yet.', 'info');
+          if (!silent) showToast('No cloud backup found for this garage yet.', 'info');
           return;
         }
         if (Array.isArray(data.state.vehicles) && Array.isArray(data.state.logs)) {
-          appState = {
-            ...loadState(),
-            ...data.state
-          };
+          appState = mergeAppStates(appState, data.state);
           saveState(true);
           renderGarageList();
           renderAll();
@@ -1476,7 +1667,6 @@
       updateSyncUiStatus();
 
       if (!client) {
-        // Show login/setup modal on first launch unless user chose offline mode
         if (localStorage.getItem(OFFLINE_BYPASS_KEY) !== '1') {
           openAuthScreen();
         }
@@ -1505,13 +1695,15 @@
           }
         } else if (event === 'SIGNED_OUT') {
           currentUser = null;
+          activeGarageOwnerId = null;
+          isSharedMember = false;
+          garageMembers = [];
           lastCloudSyncIso = null;
           updateSyncUiStatus();
         }
       });
     }
 
-    // Automatically pull latest changes when switching back to the PWA/tab on PC or phone
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && supabaseClient && currentUser) {
         pullStateFromSupabase(true);
@@ -1618,6 +1810,8 @@
         return;
       }
 
+      const showDriverTag = isSharedMember || garageMembers.length > 0;
+
       feed.innerHTML = filtered.map(item => {
         const cat = String(item.category || 'expense').toLowerCase();
         const kml = stats.kmlById[item.id];
@@ -1641,6 +1835,10 @@
           iconSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>`;
         }
 
+        const driverBadge = (showDriverTag && item.loggedBy)
+          ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-400">by ${escapeHtml(item.loggedBy)}</span>`
+          : '';
+
         return `
           <article class="bg-slate-900/90 hover:bg-slate-900 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 flex items-start justify-between gap-3 transition group">
             <div class="flex items-start gap-3 min-w-0">
@@ -1651,6 +1849,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                   <h3 class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(item.title || 'Entry')}</h3>
                   ${badgeHtml}
+                  ${driverBadge}
                 </div>
                 <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">${subLine}</p>
                 ${item.notes ? `<p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHtml(item.notes)}</p>` : ''}
@@ -1818,14 +2017,18 @@
       const date = document.getElementById('log-date').value;
       const odometer = parseFloat(document.getElementById('log-odometer').value) || 0;
       const notes = document.getElementById('log-notes').value.trim();
+      const existing = id ? appState.logs.find(l => l.id === id) : null;
+      const driverName = currentUser?.email ? currentUser.email.split('@')[0] : (existing?.loggedBy || '');
 
       let entry = {
-        id: id || ('log-' + Date.now()),
+        id: id || ('log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
         vehicleId: vehicle.id,
         category,
         date,
         odometer,
-        notes
+        notes,
+        loggedBy: driverName,
+        updatedAt: new Date().toISOString()
       };
 
       if (category === 'fuel') {
@@ -1869,6 +2072,7 @@
 
       if (odometer > (Number(vehicle.odometer) || 0)) {
         vehicle.odometer = odometer;
+        vehicle.updatedAt = new Date().toISOString();
       }
 
       saveState();
@@ -1883,6 +2087,8 @@
     }
 
     function deleteLogEntry(id) {
+      if (!Array.isArray(appState.deletedLogIds)) appState.deletedLogIds = [];
+      if (!appState.deletedLogIds.includes(id)) appState.deletedLogIds.push(id);
       appState.logs = appState.logs.filter(l => l.id !== id);
       saveState();
       renderAll();
@@ -1895,6 +2101,7 @@
     function openSettingsModal() {
       renderGarageList();
       renderCategoryOptionLists();
+      renderGarageMembersList();
       const { url, anonKey } = getSupabaseCreds();
       document.getElementById('settings-supabase-url').value = url;
       document.getElementById('settings-supabase-key').value = anonKey;
@@ -1963,13 +2170,14 @@
       const plate = document.getElementById('veh-plate').value.trim().toUpperCase();
       const fuelType = document.getElementById('veh-fuel').value.trim();
       const odometer = parseFloat(document.getElementById('veh-odo').value) || 0;
+      const nowIso = new Date().toISOString();
 
       if (id) {
         const v = appState.vehicles.find(veh => veh.id === id);
-        if (v) Object.assign(v, { name, plate, fuelType, odometer });
+        if (v) Object.assign(v, { name, plate, fuelType, odometer, updatedAt: nowIso });
       } else {
-        const newId = 'veh-' + Date.now();
-        appState.vehicles.push({ id: newId, name, plate, fuelType, odometer });
+        const newId = 'veh-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+        appState.vehicles.push({ id: newId, name, plate, fuelType, odometer, updatedAt: nowIso });
         appState.activeVehicleId = newId;
       }
 
@@ -1982,6 +2190,13 @@
 
     function deleteVehicle(id) {
       if (appState.vehicles.length <= 1) return;
+      if (!Array.isArray(appState.deletedVehicleIds)) appState.deletedVehicleIds = [];
+      if (!appState.deletedVehicleIds.includes(id)) appState.deletedVehicleIds.push(id);
+      if (!Array.isArray(appState.deletedLogIds)) appState.deletedLogIds = [];
+      appState.logs.filter(l => l.vehicleId === id).forEach(l => {
+        if (!appState.deletedLogIds.includes(l.id)) appState.deletedLogIds.push(l.id);
+      });
+
       appState.vehicles = appState.vehicles.filter(v => v.id !== id);
       appState.logs = appState.logs.filter(l => l.vehicleId !== id);
       if (appState.activeVehicleId === id) {
@@ -2063,6 +2278,10 @@
 
     function clearVehicleLogs() {
       const vehicle = getActiveVehicle();
+      if (!Array.isArray(appState.deletedLogIds)) appState.deletedLogIds = [];
+      appState.logs.filter(l => l.vehicleId === vehicle.id).forEach(l => {
+        if (!appState.deletedLogIds.includes(l.id)) appState.deletedLogIds.push(l.id);
+      });
       appState.logs = appState.logs.filter(l => l.vehicleId !== vehicle.id);
       saveState();
       renderAll();
@@ -2376,6 +2595,7 @@
       if (!parsedCsvRecords.length) return;
       const vehicle = getActiveVehicle();
       const skipDupes = document.getElementById('csv-skip-duplicates').checked;
+      const driverName = currentUser?.email ? currentUser.email.split('@')[0] : '';
       let addedCount = 0;
 
       for (const rec of parsedCsvRecords) {
@@ -2395,6 +2615,8 @@
 
         appState.logs.push({
           ...rec,
+          loggedBy: driverName,
+          updatedAt: new Date().toISOString(),
           id: 'csv-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)
         });
         addedCount++;
