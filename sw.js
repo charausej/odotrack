@@ -1,4 +1,4 @@
-const CACHE_NAME = 'odotrack-v4-supabase';
+const CACHE_NAME = 'odotrack-v5-supabase';
 const CORE_ASSETS = [
   './',
   './index.html',
