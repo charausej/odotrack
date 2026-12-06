@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — OdoTrack</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: #080c16;
+      color: #e2e8f0;
+      line-height: 1.65;
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 2rem;
+    }
+    h1 {
+      color: #ffffff;
+      font-size: 1.75rem;
+      margin-top: 0;
+    }
+    h2 {
+      color: #34d399;
+      font-size: 1.1rem;
+      margin-top: 1.75rem;
+    }
+    p, li {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+    a {
+      color: #34d399;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .meta {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 1.5rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>OdoTrack Privacy Policy</h1>
+    <p class="meta">Effective Date: December 6, 2026</p>
+
+    <p>
+      <strong>OdoTrack</strong> is a personal vehicle fuel, maintenance, and expense tracking web application designed with local-first data privacy.
+    </p>
+
+    <h2>1. Local Data Storage</h2>
+    <p>
+      All vehicle profiles, odometer readings, fuel fill-up records, service history, and expense logs you enter are stored locally on your own device using your web browser's <code>localStorage</code>. OdoTrack does not operate any central server or external database that collects or views your logs.
+    </p>
+
+    <h2>2. Optional Google Drive Synchronization</h2>
+    <p>
+      If you choose to connect your Google Account for cross-device synchronization, OdoTrack requests access solely to the restricted <code>https://www.googleapis.com/auth/drive.appdata</code> scope.
+    </p>
+    <ul>
+      <li>This permission allows OdoTrack to create and read only its own hidden backup file (<code>odotrack-sync.json</code>) inside your personal Google Drive AppData folder.</li>
+      <li>OdoTrack cannot view, modify, or delete any of your other Google Drive files or folders.</li>
+      <li>Your Google OAuth session token is stored only in your browser to keep synchronization active and is never transmitted to any third-party server.</li>
+    </ul>
+
+    <h2>3. Data Sharing &amp; Analytics</h2>
+    <p>
+      OdoTrack does not sell, rent, share, or transfer your personal data or vehicle logs to any third parties, advertisers, or analytics providers.
+    </p>
+
+    <h2>4. Managing or Deleting Your Data</h2>
+    <p>
+      You maintain full control over your information. You can clear your local logs at any time inside OdoTrack under <strong>Settings &rarr; Clear Vehicle Logs</strong>, disconnect Google Drive sync, or revoke OdoTrack's access from your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account Permissions</a> page.
+    </p>
+
+    <h2>5. Contact</h2>
+    <p>
+      If you have questions about this privacy policy, you may contact the developer via the repository at <a href="https://github.com/charausej/odotrack" target="_blank" rel="noopener noreferrer">github.com/charausej/odotrack</a>.
+    </p>
+
+    <a class="back-link" href="./">&larr; Back to OdoTrack</a>
+  </main>
+</body>
+</html>
