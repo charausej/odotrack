@@ -42,11 +42,10 @@
     };
   </script>
 
-  <!-- Google Identity Services (for optional Google Drive Sync) -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- Supabase JS v2 SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    /* Lock viewport height so top dashboard stays static and only timeline scrolls */
     html, body {
       max-width: 100%;
       height: 100%;
@@ -54,14 +53,12 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Prevent iOS Safari auto-zoom when focusing inputs/selects */
     @media screen and (max-width: 640px) {
       input, select, textarea {
         font-size: 16px !important;
       }
     }
 
-    /* Sleek dark custom scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -81,7 +78,107 @@
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 h-dvh flex flex-col overflow-hidden">
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- AUTHENTICATION OVERLAY (Email/Password + Google Login + Offline Option) -->
+  <div id="auth-screen" class="hidden fixed inset-0 z-50 bg-slate-950/98 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 my-auto">
+      <!-- Brand Header -->
+      <div class="flex flex-col items-center text-center">
+        <svg class="w-12 h-12 shadow-lg shadow-emerald-950/60 rounded-2xl mb-3" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 2C12 2 2 12 2 50s10 48 48 48 48-10 48-48S88 2 50 2z" fill="#15a474"/>
+          <path d="M22 69A32 32 0 1 1 78 69" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+          <circle cx="50" cy="57" r="5" fill="#ffffff"/>
+          <line x1="50" y1="57" x2="65" y2="42" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+          <rect x="33" y="69" width="34" height="13" rx="6.5" fill="none" stroke="#ffffff" stroke-width="5.5"/>
+        </svg>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Sign in to OdoTrack</h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Sync your vehicles, fuel logs & PMS history across PC and mobile</p>
+      </div>
+
+      <!-- Optional One-Time Supabase Project Setup (shown only if keys aren't hardcoded) -->
+      <div id="auth-setup-panel" class="hidden bg-slate-950 border border-amber-500/30 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Connect Supabase Project</span>
+          <span class="text-[11px] text-slate-500">Saved locally</span>
+        </div>
+        <input type="url" id="auth-setup-url" placeholder="Project URL (https://xyz.supabase.co)"
+          class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+        <input type="text" id="auth-setup-key" placeholder="Anon Public Key (eyJhbGci...)"
+          class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+        <button type="button" onclick="saveSupabaseConfigFromAuth()"
+          class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+          Save Cloud Credentials
+        </button>
+      </div>
+
+      <!-- Sign In / Sign Up Mode Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+        <button type="button" id="auth-tab-signin" onclick="switchAuthMode('signin')"
+          class="py-2 rounded-lg text-xs font-bold bg-slate-800 text-white shadow transition">
+          Sign In
+        </button>
+        <button type="button" id="auth-tab-signup" onclick="switchAuthMode('signup')"
+          class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+          Create Account
+        </button>
+      </div>
+
+      <!-- Email & Password Form -->
+      <form id="auth-email-form" onsubmit="handleEmailAuth(event)" class="space-y-3.5">
+        <div>
+          <label for="auth-email" class="block text-xs font-semibold text-slate-300 mb-1.5">Email Address</label>
+          <input type="email" id="auth-email" required autocomplete="email" placeholder="you@example.com"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="auth-password" class="block text-xs font-semibold text-slate-300">Password</label>
+            <button type="button" id="auth-forgot-btn" onclick="handleForgotPassword()"
+              class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300">
+              Forgot password?
+            </button>
+          </div>
+          <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" placeholder="••••••••"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <button type="submit" id="auth-submit-btn"
+          class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-950/40">
+          Sign In
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div class="relative flex items-center justify-center">
+        <div class="border-t border-slate-800 w-full"></div>
+        <span class="bg-slate-900 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">or</span>
+        <div class="border-t border-slate-800 w-full"></div>
+      </div>
+
+      <!-- Continue with Google (via Supabase OAuth) -->
+      <button type="button" onclick="handleGoogleOAuthLogin()"
+        class="w-full py-2.5 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24">
+          <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+          <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.3 0 11.6 0 14s.6 4.7 1.6 6.6l3.7-2.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <!-- Offline Local Mode Fallback -->
+      <div class="pt-1 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80">
+        <button type="button" onclick="continueOfflineMode()" class="hover:text-white underline underline-offset-4">
+          Continue offline on this device
+        </button>
+        <button type="button" onclick="toggleAuthSetupPanel()" class="text-slate-500 hover:text-slate-300">
+          Cloud config
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- STATIC TOP NAVIGATION HEADER -->
   <header class="shrink-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800/80 pt-[env(safe-area-inset-top)]">
@@ -98,16 +195,23 @@
         <span class="text-base sm:text-lg font-extrabold tracking-tight text-white">OdoTrack</span>
       </div>
 
-      <!-- Vehicle Selector & Settings Actions -->
+      <!-- Vehicle Selector, Account Pill & Settings Actions -->
       <div class="flex items-center gap-2 min-w-0">
         <div class="relative min-w-0">
           <select id="vehicle-selector" aria-label="Select Active Vehicle"
-            class="appearance-none bg-slate-850 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-semibold pl-3 pr-8 py-2 rounded-xl border border-slate-700/80 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition cursor-pointer max-w-[175px] sm:max-w-[260px] truncate">
+            class="appearance-none bg-slate-850 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-semibold pl-3 pr-8 py-2 rounded-xl border border-slate-700/80 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition cursor-pointer max-w-[155px] sm:max-w-[240px] truncate">
           </select>
           <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
         </div>
+
+        <!-- Account Status Button -->
+        <button type="button" id="header-account-btn" onclick="handleHeaderAccountClick()" title="Cloud Account & Sync Status"
+          class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 transition shrink-0">
+          <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="header-account-label" class="hidden sm:inline max-w-[120px] truncate">Sign In</span>
+        </button>
 
         <button onclick="openSettingsModal()" title="Settings & Garage Profiles" aria-label="Settings and Garage Profiles"
           class="relative p-2.5 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition shrink-0">
@@ -115,14 +219,12 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <circle cx="12" cy="12" r="3" />
           </svg>
-          <!-- Subtle cloud sync status dot -->
-          <span id="header-sync-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-slate-900"></span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- MOBILE PWA INSTALL BANNER (Shown when installable or on mobile Safari/Chrome) -->
+  <!-- MOBILE PWA INSTALL BANNER -->
   <div id="pwa-install-banner" class="hidden shrink-0 bg-gradient-to-r from-emerald-950/90 via-slate-900 to-slate-900 border-b border-emerald-500/30 px-3 sm:px-6 py-2.5">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -154,7 +256,7 @@
   <!-- MAIN APP WORKSPACE -->
   <main class="flex-1 min-h-0 max-w-5xl w-full mx-auto px-3 sm:px-6 pt-3 sm:pt-5 flex flex-col gap-3 sm:gap-5">
 
-    <!-- STATIC NON-SCROLLABLE DASHBOARD AREA (Vehicle Banner + 4 KPI Cards) -->
+    <!-- STATIC NON-SCROLLABLE DASHBOARD AREA -->
     <div class="shrink-0 space-y-3 sm:space-y-4">
 
       <!-- Active Vehicle Banner Card -->
@@ -199,7 +301,6 @@
             </button>
           </div>
 
-          <!-- Quick Log Type Dropdown Menu -->
           <div id="log-dropdown-menu" class="hidden absolute right-0 mt-2 w-full sm:w-52 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-40">
             <button onclick="openLogModal('fuel'); closeLogDropdown();" class="w-full px-3.5 py-2 text-left text-xs sm:text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5">
               <span class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -226,12 +327,10 @@
 
       <!-- 4-Card Summary Metrics Grid -->
       <section aria-label="Vehicle Statistics" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5">
-        <!-- Card 1: Avg. Fuel Economy -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] sm:text-xs font-medium text-slate-400">Avg. Fuel Economy</span>
             <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
-              <!-- Gauge Icon -->
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l3.5-3.5M5.64 18.36A9 9 0 1118.36 5.64" />
                 <circle cx="12" cy="14" r="1.5" fill="currentColor" />
@@ -244,12 +343,10 @@
           </div>
         </div>
 
-        <!-- Card 2: Total Fuel Spend -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] sm:text-xs font-medium text-slate-400">Total Fuel Spend</span>
             <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
-              <!-- Gas Pump Icon -->
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h10M6 20V5a1 1 0 011-1h6a1 1 0 011 1v15M6 10h8M14 7l3 3v6a1.5 1.5 0 003 0v-4l-1.5-1.5" />
               </svg>
@@ -261,12 +358,10 @@
           </div>
         </div>
 
-        <!-- Card 3: Service & Expenses -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] sm:text-xs font-medium text-slate-400">Service & Expenses</span>
             <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center shrink-0">
-              <!-- Wrench Icon -->
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
               </svg>
@@ -278,12 +373,10 @@
           </div>
         </div>
 
-        <!-- Card 4: Total Cost / km -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] sm:text-xs font-medium text-slate-400">Total Cost / km</span>
             <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
-              <!-- Route Distance Icon -->
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <circle cx="6" cy="19" r="2.5" />
                 <circle cx="18" cy="5" r="2.5" />
@@ -299,16 +392,14 @@
       </section>
     </div>
 
-    <!-- TIMELINE SECTION: Static Filter Header + Independently Scrollable Feed -->
+    <!-- TIMELINE SECTION -->
     <section class="flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3">
-      <!-- Static Timeline Controls Header -->
       <div class="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 pt-0.5">
         <div class="flex items-baseline justify-between sm:block">
           <h2 class="text-sm sm:text-lg font-bold text-white">Activity Timeline</h2>
           <p class="hidden sm:block text-xs text-slate-400">Chronological history of fuel, maintenance, and vehicle expenses</p>
         </div>
 
-        <!-- Category Filter Pills -->
         <div id="filter-tabs" class="grid grid-cols-4 sm:flex items-center gap-1 sm:gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 w-full sm:w-auto">
           <button data-filter="all" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition text-center">All</button>
           <button data-filter="fuel" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition text-center">Fuel</button>
@@ -317,7 +408,6 @@
         </div>
       </div>
 
-      <!-- ONLY THIS AREA SCROLLS -->
       <div id="timeline-feed" class="flex-1 min-h-0 overflow-y-auto pr-0.5 sm:pr-1.5 space-y-2.5 sm:space-y-3 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-6"></div>
     </section>
 
@@ -326,7 +416,6 @@
   <!-- MODAL 1: Add / Edit Log Entry Modal -->
   <div id="log-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-900 border border-slate-800 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
-      <!-- Modal Header -->
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
           <span id="log-modal-dot" class="w-3 h-3 rounded-full bg-amber-400"></span>
@@ -339,19 +428,16 @@
         </button>
       </div>
 
-      <!-- Modal Form Body -->
       <form id="log-form" onsubmit="handleSaveLog(event)" class="p-5 space-y-4 overflow-y-auto">
         <input type="hidden" id="log-id" />
         <input type="hidden" id="log-category" value="fuel" />
 
-        <!-- Category Switcher Tabs -->
         <div id="log-category-tabs" class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
           <button type="button" data-cat="fuel" onclick="switchLogCategory('fuel')" class="cat-tab-btn py-2 rounded-lg text-xs font-bold transition">Fuel</button>
           <button type="button" data-cat="service" onclick="switchLogCategory('service')" class="cat-tab-btn py-2 rounded-lg text-xs font-bold transition">Service</button>
           <button type="button" data-cat="expense" onclick="switchLogCategory('expense')" class="cat-tab-btn py-2 rounded-lg text-xs font-bold transition">Expense</button>
         </div>
 
-        <!-- Date & Odometer -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="log-date" class="block text-xs font-semibold text-slate-300 mb-1.5">Date</label>
@@ -445,14 +531,12 @@
           </div>
         </div>
 
-        <!-- Notes Field -->
         <div>
           <label for="log-notes" class="block text-xs font-semibold text-slate-300 mb-1.5">Notes / Remarks (Optional)</label>
           <textarea id="log-notes" rows="2" placeholder="Add trip details, oil viscosity, or receipt reference..."
             class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
         </div>
 
-        <!-- Submit Footer -->
         <div class="pt-2 flex items-center justify-end gap-2.5">
           <button type="button" onclick="closeLogModal()"
             class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition">
@@ -467,7 +551,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: Settings, Garage Profiles, Custom Types & Google Drive Sync -->
+  <!-- MODAL 2: Settings, Garage Profiles, Custom Types & Supabase Cloud Account -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-900 border border-slate-800 w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
@@ -480,6 +564,60 @@
       </div>
 
       <div class="p-5 space-y-6 overflow-y-auto">
+        <!-- Cloud Account & Sync Section -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Cloud Account & Database Sync</h4>
+            <span id="cloud-sync-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">Offline Mode</span>
+          </div>
+
+          <div id="cloud-signed-in-box" class="hidden space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="text-slate-400">Signed in as <strong id="cloud-user-email" class="text-white">user@example.com</strong></div>
+                <div id="cloud-last-synced" class="text-[11px] text-slate-500 mt-0.5">Last synced: --</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="pushStateToSupabase(false)"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-semibold transition">
+                  Push Now
+                </button>
+                <button type="button" onclick="pullStateFromSupabase(false)"
+                  class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 font-semibold transition">
+                  Pull Now
+                </button>
+                <button type="button" onclick="handleSignOut()"
+                  class="px-3 py-1.5 rounded-lg bg-rose-950/60 text-rose-300 hover:bg-rose-900/60 font-semibold transition">
+                  Sign Out
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="cloud-signed-out-box" class="space-y-2.5">
+            <p class="text-xs text-slate-400">Sign in with Email/Password or Google to sync your garage automatically across your PC and phone.</p>
+            <button type="button" onclick="closeSettingsModal(); openAuthScreen();"
+              class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+              Sign In / Create Cloud Account
+            </button>
+          </div>
+
+          <!-- Collapsible Supabase Endpoint Override -->
+          <details class="pt-2 border-t border-slate-800/80 text-xs">
+            <summary class="cursor-pointer text-slate-400 hover:text-slate-200 font-medium select-none">Supabase Project Credentials</summary>
+            <div class="mt-2.5 space-y-2">
+              <input type="url" id="settings-supabase-url" placeholder="https://your-project.supabase.co"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <input type="text" id="settings-supabase-key" placeholder="Supabase Anon Public Key"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <button type="button" onclick="saveSupabaseConfigFromSettings()"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-semibold text-xs">
+                Update Credentials
+              </button>
+            </div>
+          </details>
+        </div>
+
         <!-- Garage Vehicles List -->
         <div>
           <div class="flex items-center justify-between mb-2.5">
@@ -495,17 +633,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">Vehicle Name / Model</label>
-                <input type="text" id="veh-name" required placeholder="e.g. My Vehicle"
+                <input type="text" id="veh-name" required placeholder="e.g. Suzuki Jimny JB74"
                   class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">Plate Number</label>
                 <input type="text" id="veh-plate" required placeholder="e.g. ABC 1000"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Plate Number</label>
-                <input type="text" id="veh-plate" required placeholder="e.g. GBK 5880"
                   class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
               </div>
               <div>
@@ -546,31 +679,6 @@
               <button type="button" onclick="addOptionFromSettings('expense')" class="px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 hover:bg-purple-500/30 text-xs font-bold">Add</button>
             </div>
             <div id="settings-expense-types-list" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
-          </div>
-        </div>
-
-        <!-- Google Drive Cross-Device Cloud Sync -->
-        <div class="pt-3 border-t border-slate-800 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Google Drive Cloud Sync</h4>
-            <span id="gdrive-sync-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Not Connected</span>
-          </div>
-          <p class="text-xs text-slate-400">Once connected, OdoTrack remembers your session and auto-syncs your vehicles and logs whenever you open the app or save entries.</p>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="gdrive-client-id" placeholder="Paste Google OAuth Web Client ID..."
-              class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
-            <button type="button" id="gdrive-connect-btn" onclick="connectGoogleDriveSync()"
-              class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shrink-0">
-              Connect & Sync
-            </button>
-          </div>
-          <div id="gdrive-sync-actions" class="hidden flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1">
-            <span id="gdrive-last-synced">Last synced: --</span>
-            <div class="flex items-center gap-3">
-              <button type="button" onclick="manualPushGoogleDrive()" class="text-emerald-400 hover:underline font-semibold">Push Now</button>
-              <button type="button" onclick="manualPullGoogleDrive()" class="text-sky-400 hover:underline font-semibold">Pull Now</button>
-              <button type="button" onclick="disconnectGoogleDriveSync()" class="text-rose-400 hover:underline font-semibold">Disconnect</button>
-            </div>
           </div>
         </div>
 
@@ -761,10 +869,53 @@
 
   <script>
     // =========================================================================
-    // 1. STATE & CONSTANTS
+    // 1. SUPABASE CONFIGURATION (Paste your Supabase Project URL & Anon Key)
     // =========================================================================
+    const SUPABASE_CONFIG = {
+      url: 'https://ynfxpksqigeykwvfawrc.supabase.co',
+      anonKey: 'sb_publishable_AseNL1hMlpuuu5nXb9HBhw_cV-hRAOz'
+    };
+
+    const SUPABASE_CREDS_STORAGE_KEY = 'odotrack_supabase_creds_v1';
+    const OFFLINE_BYPASS_KEY = 'odotrack_offline_mode_v1';
     const STORAGE_KEY = 'odotrack_state_v1';
 
+    function getSupabaseCreds() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(SUPABASE_CREDS_STORAGE_KEY) || '{}');
+      } catch (_) {}
+
+      const url = (saved.url || (SUPABASE_CONFIG.url !== 'YOUR_SUPABASE_PROJECT_URL' ? SUPABASE_CONFIG.url : '')).trim();
+      const anonKey = (saved.anonKey || (SUPABASE_CONFIG.anonKey !== 'YOUR_SUPABASE_ANON_PUBLIC_KEY' ? SUPABASE_CONFIG.anonKey : '')).trim();
+      return { url, anonKey };
+    }
+
+    let supabaseClient = null;
+    let currentUser = null;
+    let authMode = 'signin';
+    let lastCloudSyncIso = null;
+    let isSyncingNow = false;
+
+    function initSupabaseClient() {
+      const { url, anonKey } = getSupabaseCreds();
+      if (!url || !anonKey || !window.supabase?.createClient) {
+        supabaseClient = null;
+        return null;
+      }
+      supabaseClient = window.supabase.createClient(url, anonKey, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
+      return supabaseClient;
+    }
+
+    // =========================================================================
+    // 2. STATE & CONSTANTS
+    // =========================================================================
     const DEFAULT_SERVICE_TYPES = [
       'Aircon / Cabin Filter',
       'Battery Replacement',
@@ -788,14 +939,6 @@
       activeVehicleId: 'veh-default-1',
       serviceTypes: [...DEFAULT_SERVICE_TYPES],
       expenseTypes: [...DEFAULT_EXPENSE_TYPES],
-      googleDrive: {
-        clientId: '',
-        autoConnect: false,
-        accessToken: '',
-        tokenExpiresAt: 0,
-        userEmail: '',
-        lastSynced: null
-      },
       vehicles: [
         {
           id: 'veh-default-1',
@@ -861,14 +1004,10 @@
     let activeFilter = 'all';
     let parsedCsvSections = [];
     let parsedCsvRecords = [];
-    let gdriveAccessToken = (appState.googleDrive?.accessToken && (appState.googleDrive?.tokenExpiresAt || 0) > Date.now() + 60000)
-      ? appState.googleDrive.accessToken
-      : null;
-    let gdriveTokenClient = null;
-    let gdriveAutoSyncPending = false;
     let deferredInstallPrompt = null;
+
     // =========================================================================
-    // 2. CORE STATE MANAGEMENT & ANALYTICS
+    // 3. CORE STATE MANAGEMENT & ANALYTICS
     // =========================================================================
     function loadState() {
       try {
@@ -884,14 +1023,6 @@
           expenseTypes: Array.isArray(parsed.expenseTypes) && parsed.expenseTypes.length
             ? parsed.expenseTypes
             : [...DEFAULT_EXPENSE_TYPES],
-          googleDrive: {
-            clientId: parsed.googleDrive?.clientId || '',
-            autoConnect: Boolean(parsed.googleDrive?.autoConnect),
-            accessToken: parsed.googleDrive?.accessToken || '',
-            tokenExpiresAt: Number(parsed.googleDrive?.tokenExpiresAt) || 0,
-            userEmail: parsed.googleDrive?.userEmail || '',
-            lastSynced: parsed.googleDrive?.lastSynced || null
-          },
           vehicles: Array.isArray(parsed.vehicles) && parsed.vehicles.length
             ? parsed.vehicles
             : JSON.parse(JSON.stringify(DEFAULT_STATE.vehicles)),
@@ -905,14 +1036,14 @@
 
     function saveState(skipCloudPush = false) {
       try {
+        // Strip legacy googleDrive key if present from older backups
+        const { googleDrive, ...cleanState } = appState;
+        cleanState.updatedAt = new Date().toISOString();
+        appState = cleanState;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        if (!skipCloudPush && appState.googleDrive?.autoConnect && appState.googleDrive?.clientId) {
-          if (hasValidGdriveToken()) {
-            pushStateToGoogleDrive(true);
-          } else {
-            gdriveAutoSyncPending = true;
-            requestGdriveToken(true);
-          }
+
+        if (!skipCloudPush && supabaseClient && currentUser) {
+          pushStateToSupabase(true);
         }
       } catch (err) {
         showToast('Could not save data locally (storage full).', 'error');
@@ -963,7 +1094,6 @@
       const expenseSpend = expenseLogs.reduce((sum, l) => sum + (Number(l.totalCost) || 0), 0);
       const otherSpend = serviceSpend + expenseSpend;
 
-      // Full-tank-to-full-tank km/L computation
       const kmlById = {};
       let lastFullTankOdo = null;
       let pendingLiters = 0;
@@ -1027,7 +1157,369 @@
     }
 
     // =========================================================================
-    // 3. DASHBOARD & TIMELINE RENDERING
+    // 4. SUPABASE AUTHENTICATION & CLOUD DATABASE SYNC
+    // =========================================================================
+    function openAuthScreen() {
+      const { url, anonKey } = getSupabaseCreds();
+      document.getElementById('auth-setup-url').value = url;
+      document.getElementById('auth-setup-key').value = anonKey;
+      document.getElementById('auth-setup-panel').classList.toggle('hidden', Boolean(url && anonKey));
+      document.getElementById('auth-screen').classList.remove('hidden');
+    }
+
+    function closeAuthScreen() {
+      document.getElementById('auth-screen').classList.add('hidden');
+    }
+
+    function toggleAuthSetupPanel() {
+      document.getElementById('auth-setup-panel').classList.toggle('hidden');
+    }
+
+    function saveSupabaseConfigFromAuth() {
+      const url = document.getElementById('auth-setup-url').value.trim();
+      const anonKey = document.getElementById('auth-setup-key').value.trim();
+      if (!url || !anonKey) {
+        showToast('Enter both the Supabase Project URL and Anon Key.', 'error');
+        return;
+      }
+      localStorage.setItem(SUPABASE_CREDS_STORAGE_KEY, JSON.stringify({ url, anonKey }));
+      initSupabaseClient();
+      document.getElementById('auth-setup-panel').classList.add('hidden');
+      showToast('Supabase credentials saved!', 'success');
+    }
+
+    function saveSupabaseConfigFromSettings() {
+      const url = document.getElementById('settings-supabase-url').value.trim();
+      const anonKey = document.getElementById('settings-supabase-key').value.trim();
+      if (!url || !anonKey) {
+        showToast('Enter both the Supabase Project URL and Anon Key.', 'error');
+        return;
+      }
+      localStorage.setItem(SUPABASE_CREDS_STORAGE_KEY, JSON.stringify({ url, anonKey }));
+      initSupabaseClient();
+      updateSyncUiStatus();
+      showToast('Supabase credentials updated!', 'success');
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const isSignIn = mode === 'signin';
+      document.getElementById('auth-tab-signin').className = isSignIn
+        ? 'py-2 rounded-lg text-xs font-bold bg-slate-800 text-white shadow transition'
+        : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      document.getElementById('auth-tab-signup').className = !isSignIn
+        ? 'py-2 rounded-lg text-xs font-bold bg-slate-800 text-white shadow transition'
+        : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      document.getElementById('auth-submit-btn').textContent = isSignIn ? 'Sign In' : 'Create Cloud Account';
+      document.getElementById('auth-forgot-btn').classList.toggle('hidden', !isSignIn);
+    }
+
+    async function handleEmailAuth(e) {
+      e.preventDefault();
+      if (!supabaseClient && !initSupabaseClient()) {
+        document.getElementById('auth-setup-panel').classList.remove('hidden');
+        showToast('Configure your Supabase URL & Anon Key first.', 'error');
+        return;
+      }
+
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const btn = document.getElementById('auth-submit-btn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = authMode === 'signin' ? 'Signing in...' : 'Creating account...';
+
+      try {
+        if (authMode === 'signin') {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          localStorage.removeItem(OFFLINE_BYPASS_KEY);
+          currentUser = data.user;
+          closeAuthScreen();
+          showToast(`Welcome back, ${currentUser.email}!`, 'success');
+          await syncInitialSupabaseState(false);
+        } else {
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: window.location.origin + window.location.pathname }
+          });
+          if (error) throw error;
+          if (data.session && data.user) {
+            localStorage.removeItem(OFFLINE_BYPASS_KEY);
+            currentUser = data.user;
+            closeAuthScreen();
+            showToast('Account created & signed in!', 'success');
+            await pushStateToSupabase(false);
+          } else {
+            showToast('Check your email inbox to confirm your account, then sign in.', 'info');
+            switchAuthMode('signin');
+          }
+        }
+      } catch (err) {
+        showToast(err.message || 'Authentication failed.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    async function handleForgotPassword() {
+      if (!supabaseClient && !initSupabaseClient()) {
+        showToast('Configure Supabase credentials first.', 'error');
+        return;
+      }
+      const email = document.getElementById('auth-email').value.trim();
+      if (!email) {
+        showToast('Enter your email address above first.', 'error');
+        return;
+      }
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (error) {
+        showToast(error.message, 'error');
+      } else {
+        showToast('Password reset link sent to your email!', 'success');
+      }
+    }
+
+    async function handleGoogleOAuthLogin() {
+      if (!supabaseClient && !initSupabaseClient()) {
+        document.getElementById('auth-setup-panel').classList.remove('hidden');
+        showToast('Configure your Supabase URL & Anon Key first.', 'error');
+        return;
+      }
+      localStorage.removeItem(OFFLINE_BYPASS_KEY);
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin + window.location.pathname
+        }
+      });
+      if (error) {
+        showToast(error.message || 'Google login failed.', 'error');
+      }
+    }
+
+    function continueOfflineMode() {
+      localStorage.setItem(OFFLINE_BYPASS_KEY, '1');
+      closeAuthScreen();
+      updateSyncUiStatus();
+      showToast('Using local offline mode on this device.', 'info');
+    }
+
+    function handleHeaderAccountClick() {
+      if (currentUser) {
+        openSettingsModal();
+      } else {
+        openAuthScreen();
+      }
+    }
+
+    async function handleSignOut() {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      currentUser = null;
+      lastCloudSyncIso = null;
+      updateSyncUiStatus();
+      closeSettingsModal();
+      openAuthScreen();
+      showToast('Signed out of cloud account.', 'info');
+    }
+
+    function updateSyncUiStatus() {
+      const dot = document.getElementById('header-sync-dot');
+      const headerLabel = document.getElementById('header-account-label');
+      const badge = document.getElementById('cloud-sync-badge');
+      const signedInBox = document.getElementById('cloud-signed-in-box');
+      const signedOutBox = document.getElementById('cloud-signed-out-box');
+      const emailEl = document.getElementById('cloud-user-email');
+      const lastSyncEl = document.getElementById('cloud-last-synced');
+
+      if (currentUser) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (headerLabel) headerLabel.textContent = currentUser.email.split('@')[0];
+        if (badge) {
+          badge.textContent = isSyncingNow ? 'Syncing...' : 'Cloud Sync Active';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+        }
+        if (signedInBox) signedInBox.classList.remove('hidden');
+        if (signedOutBox) signedOutBox.classList.add('hidden');
+        if (emailEl) emailEl.textContent = currentUser.email;
+        if (lastSyncEl) {
+          lastSyncEl.textContent = lastCloudSyncIso
+            ? `Last synced: ${new Date(lastCloudSyncIso).toLocaleString()}`
+            : 'Last synced: --';
+        }
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (headerLabel) headerLabel.textContent = 'Sign In';
+        if (badge) {
+          badge.textContent = 'Offline / Not Signed In';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400';
+        }
+        if (signedInBox) signedInBox.classList.add('hidden');
+        if (signedOutBox) signedOutBox.classList.remove('hidden');
+      }
+    }
+
+    async function syncInitialSupabaseState(silent = true) {
+      if (!supabaseClient || !currentUser) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('odotrack_user_data')
+          .select('state, updated_at')
+          .eq('user_id', currentUser.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        const isOnlyDemo = appState.logs.every(l => String(l.id).startsWith('demo-'));
+
+        if (data && data.state && Array.isArray(data.state.vehicles)) {
+          const remoteUpdated = new Date(data.updated_at || data.state.updatedAt || 0).getTime();
+          const localUpdated = new Date(appState.updatedAt || 0).getTime();
+
+          if (isOnlyDemo || remoteUpdated >= localUpdated) {
+            appState = {
+              ...loadState(),
+              ...data.state
+            };
+            saveState(true);
+            renderGarageList();
+            renderAll();
+            lastCloudSyncIso = data.updated_at || new Date().toISOString();
+            updateSyncUiStatus();
+            if (!silent) showToast('Loaded your garage from Supabase!', 'success');
+          } else {
+            await pushStateToSupabase(silent);
+          }
+        } else {
+          // First time this user logged in — upload their current local garage to Supabase
+          await pushStateToSupabase(silent);
+        }
+      } catch (err) {
+        console.error('Supabase initial sync error:', err);
+        if (!silent) showToast('Cloud sync check failed: ' + (err.message || ''), 'error');
+      }
+    }
+
+    async function pushStateToSupabase(silent = false) {
+      if (!supabaseClient || !currentUser) return;
+      isSyncingNow = true;
+      updateSyncUiStatus();
+      try {
+        const nowIso = new Date().toISOString();
+        appState.updatedAt = nowIso;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+        const { error } = await supabaseClient
+          .from('odotrack_user_data')
+          .upsert({
+            user_id: currentUser.id,
+            state: appState,
+            updated_at: nowIso
+          }, { onConflict: 'user_id' });
+
+        if (error) throw error;
+        lastCloudSyncIso = nowIso;
+        if (!silent) showToast('Saved to cloud database!', 'success');
+      } catch (err) {
+        console.error('Supabase push error:', err);
+        if (!silent) showToast('Cloud save failed: ' + (err.message || ''), 'error');
+      } finally {
+        isSyncingNow = false;
+        updateSyncUiStatus();
+      }
+    }
+
+    async function pullStateFromSupabase(silent = false) {
+      if (!supabaseClient || !currentUser) return;
+      isSyncingNow = true;
+      updateSyncUiStatus();
+      try {
+        const { data, error } = await supabaseClient
+          .from('odotrack_user_data')
+          .select('state, updated_at')
+          .eq('user_id', currentUser.id)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!data || !data.state) {
+          if (!silent) showToast('No cloud backup found for this account yet.', 'info');
+          return;
+        }
+        if (Array.isArray(data.state.vehicles) && Array.isArray(data.state.logs)) {
+          appState = {
+            ...loadState(),
+            ...data.state
+          };
+          saveState(true);
+          renderGarageList();
+          renderAll();
+          lastCloudSyncIso = data.updated_at || new Date().toISOString();
+          if (!silent) showToast('Synced latest logs from cloud!', 'success');
+        }
+      } catch (err) {
+        console.error('Supabase pull error:', err);
+        if (!silent) showToast('Cloud pull failed: ' + (err.message || ''), 'error');
+      } finally {
+        isSyncingNow = false;
+        updateSyncUiStatus();
+      }
+    }
+
+    async function bootAuthAndCloudSync() {
+      const client = initSupabaseClient();
+      updateSyncUiStatus();
+
+      if (!client) {
+        // Show login/setup modal on first launch unless user chose offline mode
+        if (localStorage.getItem(OFFLINE_BYPASS_KEY) !== '1') {
+          openAuthScreen();
+        }
+        return;
+      }
+
+      const { data: { session } } = await client.auth.getSession();
+      if (session && session.user) {
+        currentUser = session.user;
+        closeAuthScreen();
+        updateSyncUiStatus();
+        await syncInitialSupabaseState(true);
+      } else if (localStorage.getItem(OFFLINE_BYPASS_KEY) !== '1') {
+        openAuthScreen();
+      }
+
+      client.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_IN' && session?.user) {
+          const isNewUserLogin = !currentUser || currentUser.id !== session.user.id;
+          currentUser = session.user;
+          localStorage.removeItem(OFFLINE_BYPASS_KEY);
+          closeAuthScreen();
+          updateSyncUiStatus();
+          if (isNewUserLogin) {
+            await syncInitialSupabaseState(true);
+          }
+        } else if (event === 'SIGNED_OUT') {
+          currentUser = null;
+          lastCloudSyncIso = null;
+          updateSyncUiStatus();
+        }
+      });
+    }
+
+    // Automatically pull latest changes when switching back to the PWA/tab on PC or phone
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && supabaseClient && currentUser) {
+        pullStateFromSupabase(true);
+      }
+    });
+
+    // =========================================================================
+    // 5. DASHBOARD & TIMELINE RENDERING
     // =========================================================================
     function renderAll() {
       const vehicle = getActiveVehicle();
@@ -1184,7 +1676,7 @@
     }
 
     // =========================================================================
-    // 4. LOG MODAL & ENTRY CRUD HANDLERS
+    // 6. LOG MODAL & ENTRY CRUD HANDLERS
     // =========================================================================
     function toggleLogDropdown(e) {
       e.stopPropagation();
@@ -1205,7 +1697,7 @@
 
     document.getElementById('vehicle-selector').addEventListener('change', (e) => {
       appState.activeVehicleId = e.target.value;
-      saveState(true);
+      saveState();
       renderAll();
     });
 
@@ -1398,12 +1890,14 @@
     }
 
     // =========================================================================
-    // 5. SETTINGS, GARAGE PROFILES & BACKUPS
+    // 7. SETTINGS, GARAGE PROFILES & BACKUPS
     // =========================================================================
     function openSettingsModal() {
       renderGarageList();
       renderCategoryOptionLists();
-      document.getElementById('gdrive-client-id').value = appState.googleDrive?.clientId || '';
+      const { url, anonKey } = getSupabaseCreds();
+      document.getElementById('settings-supabase-url').value = url;
+      document.getElementById('settings-supabase-key').value = anonKey;
       updateSyncUiStatus();
       hideVehicleForm();
       document.getElementById('settings-modal').classList.remove('hidden');
@@ -1621,7 +2115,7 @@
     }
 
     // =========================================================================
-    // 6. CSV / DRIVVO IMPORTER WITH INTERACTIVE FIELD MAPPING
+    // 8. CSV / DRIVVO IMPORTER WITH INTERACTIVE FIELD MAPPING
     // =========================================================================
     function openCsvModal() {
       parsedCsvSections = [];
@@ -1913,336 +2407,7 @@
     }
 
     // =========================================================================
-    // 7. GOOGLE DRIVE CLOUD SYNC (PERSISTENT SESSION & AUTO-RECONNECT)
-    // =========================================================================
-    function hasValidGdriveToken() {
-      const expiresAt = Number(appState.googleDrive?.tokenExpiresAt) || 0;
-      if (gdriveAccessToken && expiresAt > Date.now() + 60000) {
-        return true;
-      }
-      if (appState.googleDrive?.accessToken && expiresAt > Date.now() + 60000) {
-        gdriveAccessToken = appState.googleDrive.accessToken;
-        return true;
-      }
-      gdriveAccessToken = null;
-      return false;
-    }
-
-    function persistGdriveToken(tokenResponse) {
-      const expiresInSec = Number(tokenResponse?.expires_in) || 3500;
-      gdriveAccessToken = tokenResponse.access_token;
-      appState.googleDrive.autoConnect = true;
-      appState.googleDrive.accessToken = tokenResponse.access_token;
-      appState.googleDrive.tokenExpiresAt = Date.now() + (expiresInSec * 1000);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      updateSyncUiStatus();
-    }
-
-    function updateSyncUiStatus() {
-      const badge = document.getElementById('gdrive-sync-badge');
-      const actions = document.getElementById('gdrive-sync-actions');
-      const lastSyncedEl = document.getElementById('gdrive-last-synced');
-      const headerDot = document.getElementById('header-sync-dot');
-      const connectBtn = document.getElementById('gdrive-connect-btn');
-
-      if (!badge || !actions) return;
-
-      const isAutoConnected = Boolean(appState.googleDrive?.autoConnect && appState.googleDrive?.clientId);
-      const tokenActive = hasValidGdriveToken();
-
-      if (tokenActive || isAutoConnected) {
-        badge.textContent = tokenActive ? 'Auto-Sync Active' : 'Auto-Sync Enabled';
-        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-        actions.classList.remove('hidden');
-        if (headerDot) headerDot.classList.remove('hidden');
-        if (connectBtn) connectBtn.textContent = 'Sync Now';
-      } else {
-        badge.textContent = appState.googleDrive?.clientId ? 'Ready to Connect' : 'Not Connected';
-        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
-        actions.classList.add('hidden');
-        if (headerDot) headerDot.classList.add('hidden');
-        if (connectBtn) connectBtn.textContent = 'Connect & Sync';
-      }
-
-      if (lastSyncedEl) {
-        lastSyncedEl.textContent = appState.googleDrive?.lastSynced
-          ? `Last synced: ${new Date(appState.googleDrive.lastSynced).toLocaleString()}`
-          : 'Last synced: --';
-      }
-    }
-
-    function initGdriveTokenClient(clientId) {
-      if (!window.google || !google.accounts || !google.accounts.oauth2) return false;
-      gdriveTokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: clientId,
-        scope: 'https://www.googleapis.com/auth/drive.appdata',
-        callback: async (tokenResponse) => {
-          if (tokenResponse && tokenResponse.access_token) {
-            const wasSilent = gdriveAutoSyncPending;
-            gdriveAutoSyncPending = false;
-            persistGdriveToken(tokenResponse);
-            if (!wasSilent) {
-              showToast('Connected to Google Drive!', 'success');
-            }
-            await syncInitialGoogleDriveState(wasSilent);
-          }
-        },
-        error_callback: (err) => {
-          console.warn('Google Drive silent/interactive token notice:', err);
-          gdriveAutoSyncPending = false;
-          updateSyncUiStatus();
-        }
-      });
-      return true;
-    }
-
-    function requestGdriveToken(silent = false) {
-      const clientId = appState.googleDrive?.clientId;
-      if (!clientId) return;
-      if (!initGdriveTokenClient(clientId)) return;
-
-      // prompt: '' reuses existing Google session silently without showing the consent popup again
-      gdriveTokenClient.requestAccessToken({ prompt: silent ? 'none' : '' });
-    }
-
-    function connectGoogleDriveSync() {
-      const clientId = document.getElementById('gdrive-client-id').value.trim();
-      if (!clientId) {
-        showToast('Please paste your Google OAuth Web Client ID first.', 'error');
-        return;
-      }
-      appState.googleDrive.clientId = clientId;
-      appState.googleDrive.autoConnect = true;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-
-      if (hasValidGdriveToken()) {
-        syncInitialGoogleDriveState(false);
-        return;
-      }
-
-      if (!initGdriveTokenClient(clientId)) {
-        showToast('Google Identity script still loading. Try again in a moment.', 'error');
-        return;
-      }
-
-      gdriveAutoSyncPending = false;
-      // Use prompt: '' so Google skips the consent screen if already authorized once
-      gdriveTokenClient.requestAccessToken({ prompt: '' });
-    }
-
-    function disconnectGoogleDriveSync() {
-      if (gdriveAccessToken && window.google?.accounts?.oauth2) {
-        try { google.accounts.oauth2.revoke(gdriveAccessToken); } catch (_) {}
-      }
-      gdriveAccessToken = null;
-      appState.googleDrive.autoConnect = false;
-      appState.googleDrive.accessToken = '';
-      appState.googleDrive.tokenExpiresAt = 0;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      updateSyncUiStatus();
-      showToast('Google Drive auto-sync disconnected.', 'info');
-    }
-
-    async function ensureGdriveAccessToken(allowInteractive = false) {
-      if (hasValidGdriveToken()) return true;
-      if (!appState.googleDrive?.autoConnect || !appState.googleDrive?.clientId) return false;
-      gdriveAutoSyncPending = !allowInteractive;
-      requestGdriveToken(!allowInteractive);
-      return false;
-    }
-
-    async function findGoogleDriveSyncFile() {
-      const res = await fetch(
-        "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='odotrack-sync.json' and trashed=false&fields=files(id,name,modifiedTime)",
-        { headers: { Authorization: `Bearer ${gdriveAccessToken}` } }
-      );
-      if (res.status === 401) {
-        gdriveAccessToken = null;
-        appState.googleDrive.accessToken = '';
-        appState.googleDrive.tokenExpiresAt = 0;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        throw new Error('Token expired');
-      }
-      if (!res.ok) throw new Error('Drive search failed');
-      const data = await res.json();
-      return data.files?.[0] || null;
-    }
-
-    async function syncInitialGoogleDriveState(silent = false) {
-      try {
-        const remoteFile = await findGoogleDriveSyncFile();
-        const isOnlyDemo = appState.logs.every(l => String(l.id).startsWith('demo-'));
-        if (remoteFile && isOnlyDemo) {
-          await pullStateFromGoogleDrive(remoteFile.id, silent);
-        } else if (remoteFile && remoteFile.modifiedTime) {
-          const remoteTime = new Date(remoteFile.modifiedTime).getTime();
-          const localTime = appState.googleDrive?.lastSynced ? new Date(appState.googleDrive.lastSynced).getTime() : 0;
-          if (remoteTime > localTime + 5000 && !gdriveAutoSyncPending) {
-            await pullStateFromGoogleDrive(remoteFile.id, silent);
-          } else {
-            await pushStateToGoogleDrive(silent);
-          }
-        } else {
-          await pushStateToGoogleDrive(silent);
-        }
-      } catch (err) {
-        console.error(err);
-        if (!silent) showToast('Google Drive sync check failed.', 'error');
-      }
-    }
-
-    async function pushStateToGoogleDrive(silent = false) {
-      if (!(await ensureGdriveAccessToken(!silent))) return;
-      try {
-        const existing = await findGoogleDriveSyncFile();
-        const metadata = {
-          name: 'odotrack-sync.json',
-          mimeType: 'application/json',
-          ...(existing ? {} : { parents: ['appDataFolder'] })
-        };
-
-        // Never store short-lived accessToken inside the synced Drive JSON payload
-        const syncPayload = {
-          ...appState,
-          googleDrive: {
-            clientId: appState.googleDrive?.clientId || '',
-            autoConnect: true,
-            lastSynced: new Date().toISOString()
-          }
-        };
-
-        const boundary = '-------odotrack_boundary_' + Date.now();
-        const body =
-          `--${boundary}
-Content-Type: application/json; charset=UTF-8
-
-` +
-          `${JSON.stringify(metadata)}
-` +
-          `--${boundary}
-Content-Type: application/json
-
-` +
-          `${JSON.stringify(syncPayload)}
-` +
-          `--${boundary}--`;
-
-        const url = existing
-          ? `https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=multipart`
-          : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
-
-        const res = await fetch(url, {
-          method: existing ? 'PATCH' : 'POST',
-          headers: {
-            Authorization: `Bearer ${gdriveAccessToken}`,
-            'Content-Type': `multipart/related; boundary=${boundary}`
-          },
-          body
-        });
-
-        if (!res.ok) throw new Error('Drive upload failed');
-        appState.googleDrive.lastSynced = syncPayload.googleDrive.lastSynced;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        updateSyncUiStatus();
-        if (!silent) showToast('Pushed data to Google Drive!', 'success');
-      } catch (err) {
-        console.error(err);
-        if (!silent) showToast('Failed to push to Google Drive.', 'error');
-      }
-    }
-
-    async function pullStateFromGoogleDrive(fileId = null, silent = false) {
-      if (!(await ensureGdriveAccessToken(!silent))) return;
-      try {
-        const targetId = fileId || (await findGoogleDriveSyncFile())?.id;
-        if (!targetId) {
-          if (!silent) showToast('No cloud backup found in Google Drive yet.', 'info');
-          return;
-        }
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${targetId}?alt=media`, {
-          headers: { Authorization: `Bearer ${gdriveAccessToken}` }
-        });
-        if (!res.ok) throw new Error('Drive download failed');
-        const remoteData = await res.json();
-        if (Array.isArray(remoteData.vehicles) && Array.isArray(remoteData.logs)) {
-          const preservedAuth = {
-            clientId: appState.googleDrive?.clientId || remoteData.googleDrive?.clientId || '',
-            autoConnect: Boolean(appState.googleDrive?.autoConnect),
-            accessToken: appState.googleDrive?.accessToken || '',
-            tokenExpiresAt: Number(appState.googleDrive?.tokenExpiresAt) || 0,
-            lastSynced: new Date().toISOString()
-          };
-          appState = {
-            ...loadState(),
-            ...remoteData,
-            googleDrive: preservedAuth
-          };
-          saveState(true);
-          renderGarageList();
-          renderAll();
-          if (!silent) showToast('Synced latest logs from Google Drive!', 'success');
-        }
-      } catch (err) {
-        console.error(err);
-        if (!silent) showToast('Failed to pull from Google Drive.', 'error');
-      }
-    }
-
-    function manualPushGoogleDrive() {
-      if (!hasValidGdriveToken()) {
-        gdriveAutoSyncPending = false;
-        requestGdriveToken(false);
-        return;
-      }
-      pushStateToGoogleDrive(false);
-    }
-
-    function manualPullGoogleDrive() {
-      if (!hasValidGdriveToken()) {
-        gdriveAutoSyncPending = false;
-        requestGdriveToken(false);
-        return;
-      }
-      pullStateFromGoogleDrive(null, false);
-    }
-
-    function initAutoGoogleDriveSync() {
-      if (!appState.googleDrive?.autoConnect || !appState.googleDrive?.clientId) return;
-      updateSyncUiStatus();
-
-      if (hasValidGdriveToken()) {
-        syncInitialGoogleDriveState(true);
-        return;
-      }
-
-      // Wait for Google Identity Services script to finish loading, then silently refresh token
-      let attempts = 0;
-      const timer = setInterval(() => {
-        attempts++;
-        if (window.google?.accounts?.oauth2) {
-          clearInterval(timer);
-          gdriveAutoSyncPending = true;
-          requestGdriveToken(true);
-        } else if (attempts > 25) {
-          clearInterval(timer);
-        }
-      }, 300);
-    }
-
-    // Re-sync silently when returning to the app tab/PWA on mobile or desktop
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && appState.googleDrive?.autoConnect && appState.googleDrive?.clientId) {
-        if (hasValidGdriveToken()) {
-          syncInitialGoogleDriveState(true);
-        } else {
-          gdriveAutoSyncPending = true;
-          requestGdriveToken(true);
-        }
-      }
-    });
-
-    // =========================================================================
-    // 8. UTILITIES, PWA MANIFEST & SERVICE WORKER REGISTRATION
+    // 9. UTILITIES, PWA MANIFEST & SERVICE WORKER REGISTRATION
     // =========================================================================
     function escapeHtml(str) {
       return String(str ?? '')
@@ -2280,7 +2445,6 @@ Content-Type: application/json
         const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 2C12 2 2 12 2 50s10 48 48 48 48-10 48-48S88 2 50 2z" fill="#15a474"/><path d="M22 69A32 32 0 1 1 78 69" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><circle cx="50" cy="57" r="5" fill="#ffffff"/><line x1="50" y1="57" x2="65" y2="42" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><rect x="33" y="69" width="34" height="13" rx="6.5" fill="none" stroke="#ffffff" stroke-width="5.5"/></svg>`;
         const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
 
-        // Generate crisp PNG apple-touch-icon for iOS Safari Home Screen
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
@@ -2311,7 +2475,6 @@ Content-Type: application/json
       const actionBtn = document.getElementById('pwa-install-action-btn');
       const dismissed = sessionStorage.getItem('odotrack_pwa_banner_dismissed') === '1';
 
-      // Android / Chromium native beforeinstallprompt event
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
@@ -2328,7 +2491,6 @@ Content-Type: application/json
         showToast('OdoTrack installed on your device!', 'success');
       });
 
-      // Show helpful install banner on mobile devices (iOS Safari or mobile browsers)
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       if (isMobile && !dismissed && banner) {
         const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -2356,7 +2518,6 @@ Content-Type: application/json
         return;
       }
 
-      // Fallback for iOS Safari or browsers where native prompt isn't triggered automatically
       document.getElementById('ios-install-modal').classList.remove('hidden');
     }
 
@@ -2377,7 +2538,7 @@ Content-Type: application/json
     // Boot App
     initPwaManifestAndIcons();
     renderAll();
-    initAutoGoogleDriveSync();
+    bootAuthAndCloudSync();
   </script>
 </body>
 </html>
