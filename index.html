@@ -175,7 +175,7 @@
           <span id="header-account-label" class="hidden md:inline max-w-[100px] truncate">Sign In</span>
         </button>
 
-        <button onclick="openCsvModal()" title="Import Drivvo / CSV"
+        <button onclick="openCsvModal()" title="Import CSV"
           class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition">
           <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -695,13 +695,13 @@
     </div>
   </div>
 
-  <!-- MODAL 3: CSV / Drivvo Spreadsheet Importer -->
+  <!-- MODAL 3: CSV / Spreadsheet Importer -->
   <div id="csv-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-900 border border-slate-800 w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-white">Import CSV Logs (Drivvo / Custom)</h3>
-          <p class="text-xs text-slate-400">Supports multi-section Drivvo exports or flat CSV tables</p>
+          <h3 class="text-base sm:text-lg font-bold text-white">Import CSV Logs</h3>
+          <p class="text-xs text-slate-400">Supports multi-section or flat CSV tables</p>
         </div>
         <button onclick="closeCsvModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
